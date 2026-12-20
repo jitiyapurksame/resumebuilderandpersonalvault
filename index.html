@@ -120,6 +120,20 @@
   pre.txt { white-space:pre-wrap; text-align:left; max-height:60vh; overflow:auto; font-size:13px; margin:0; }
   .warnbox { border-color:var(--peach); background:var(--pill-warn-bg); }
   h1, h2 { font-weight:600; }
+  .grid { grid-template-columns:minmax(0,1fr); }
+  @media (min-width:600px) { .grid.two { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+  input.input[type=date], input.input[type=month] { -webkit-appearance:none; appearance:none; display:block; min-width:0; max-width:100%; text-align:left; }
+  input.input[type=date]::-webkit-date-and-time-value, input.input[type=month]::-webkit-date-and-time-value { text-align:left; }
+  .storeBanner { position:sticky; top:0; z-index:60; display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px; font-size:14px; background:var(--pill-warn-bg); color:var(--pill-warn-ink); border-bottom:1px solid var(--line); }
+  .storeBanner.info { background:var(--pill-bg); color:var(--pill-ink); }
+  .storeBanner.full { background:var(--danger-bg); color:var(--danger-ink); font-weight:700; }
+  .storeBanner a { color:inherit; text-decoration:underline; font-weight:700; }
+  .storeBanner button { margin-left:auto; background:none; border:0; color:inherit; font-size:20px; line-height:1; padding:4px 8px; cursor:pointer; }
+  .meter { height:10px; border-radius:99px; background:var(--pill-bg); overflow:hidden; margin-top:8px; }
+  .meter i { display:block; height:100%; background:var(--ok); }
+  .meter i.warn { background:var(--warn); } .meter i.bad { background:var(--danger-ink); }
+  .period { font-size:14px; color:var(--muted); padding:0 2px 6px; min-height:20px; }
+  .period.bad { color:var(--warn); font-weight:700; }
   .input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--ring); }
   .empty .big { opacity:.75; }
   .avatar:not(:has(.avatar-img)) { filter:saturate(.7); }
@@ -448,7 +462,311 @@
       contactReq: 'กรุณากรอกรายละเอียดการติดต่อ', tapDelete: 'แตะอีกครั้งเพื่อลบ'
     }
   };
-  var APP_VERSION = '1.5 (teacher letters, portfolio link in checklists)';
+  var APP_VERSION = '1.8 (backup safety net, storage safety, pick lists)';
+
+  Object.assign(I18N.en, {
+    pickCommon: 'Common ones: choose from list (fills English and Thai)', pickOther: 'Other (type your own)…', pickType: 'Type here',
+    periodLbl: 'Duration', periodToday: 'to today', periodBad: 'The end date is before the start date',
+    pYear: 'year', pYears: 'years', pMonth: 'month', pMonths: 'months', pDay: 'day', pDays: 'days',
+    fListening: 'Listening', fReading: 'Reading',
+    rbDateStyle: 'Dates on the document', rbDSMonth: 'Month and year (Jan 2024)', rbDSFull: 'Full dates (1 January 2024)',
+    rbShowDur: 'Show duration after each period (e.g. 2 years 3 months)'
+  });
+  Object.assign(I18N.th, {
+    pickCommon: 'ที่พบบ่อย: เลือกจากรายการ (ใส่ให้ทั้งไทยและอังกฤษ)', pickOther: 'อื่น ๆ (พิมพ์เอง)…', pickType: 'พิมพ์ที่นี่',
+    periodLbl: 'ระยะเวลา', periodToday: 'ถึงปัจจุบัน', periodBad: 'วันสิ้นสุดอยู่ก่อนวันเริ่มต้น',
+    pYear: 'ปี', pYears: 'ปี', pMonth: 'เดือน', pMonths: 'เดือน', pDay: 'วัน', pDays: 'วัน',
+    fListening: 'การฟัง', fReading: 'การอ่าน',
+    rbDateStyle: 'รูปแบบวันที่ในเอกสาร', rbDSMonth: 'เดือนและปี (ม.ค. 2567)', rbDSFull: 'วันที่เต็ม (1 มกราคม 2567)',
+    rbShowDur: 'แสดงระยะเวลาต่อท้ายแต่ละช่วง (เช่น 2 ปี 3 เดือน)'
+  });
+
+  // ---------- Pick lists, bilingual titles, periods (v1.6) ----------
+  function PG(en, th, items) { return { en: en, th: th, items: items }; }
+  // Lists that FILL the English + Thai boxes (each item is [English, Thai]); the boxes stay editable.
+  var PICKS = {
+    title: [
+      PG('General', 'ทั่วไป', [['Mr', 'นาย'], ['Mrs', 'นาง'], ['Miss', 'นางสาว'], ['Ms', 'นางสาว'], ['Khun', 'คุณ'], ['Master', 'เด็กชาย'], ['Miss', 'เด็กหญิง']]),
+      PG('Academic & professional', 'วิชาการและวิชาชีพ', [['Dr.', 'ดร.'], ['Dr.', 'นพ.'], ['Dr.', 'พญ.'], ['Prof.', 'ศ.'], ['Assoc. Prof.', 'รศ.'], ['Asst. Prof.', 'ผศ.'],
+        ['Prof. Dr.', 'ศ.ดร.'], ['Assoc. Prof. Dr.', 'รศ.ดร.'], ['Asst. Prof. Dr.', 'ผศ.ดร.']])
+    ],
+    degree: [
+      PG('Bachelor', 'ปริญญาตรี', [
+        ['Bachelor of Arts (B.A.)', 'ศิลปศาสตรบัณฑิต (ศศ.บ.)'], ['Bachelor of Science (B.Sc.)', 'วิทยาศาสตรบัณฑิต (วท.บ.)'],
+        ['Bachelor of Engineering (B.Eng.)', 'วิศวกรรมศาสตรบัณฑิต (วศ.บ.)'], ['Bachelor of Business Administration (B.B.A.)', 'บริหารธุรกิจบัณฑิต (บธ.บ.)'],
+        ['Bachelor of Accountancy (B.Acc.)', 'บัญชีบัณฑิต (บช.บ.)'], ['Bachelor of Economics (B.Econ.)', 'เศรษฐศาสตรบัณฑิต (ศ.บ.)'],
+        ['Bachelor of Laws (LL.B.)', 'นิติศาสตรบัณฑิต (น.บ.)'], ['Bachelor of Political Science (B.Pol.Sc.)', 'รัฐศาสตรบัณฑิต (ร.บ.)'],
+        ['Bachelor of Public Administration (B.P.A.)', 'รัฐประศาสนศาสตรบัณฑิต (รป.บ.)'], ['Bachelor of Education (B.Ed.)', 'ครุศาสตรบัณฑิต (ค.บ.)'],
+        ['Bachelor of Communication Arts (B.Com.Arts)', 'นิเทศศาสตรบัณฑิต (นศ.บ.)'], ['Bachelor of Architecture (B.Arch.)', 'สถาปัตยกรรมศาสตรบัณฑิต (สถ.บ.)'],
+        ['Bachelor of Fine Arts (B.F.A.)', 'ศิลปกรรมศาสตรบัณฑิต (ศป.บ.)'], ['Bachelor of Nursing Science (B.N.S.)', 'พยาบาลศาสตรบัณฑิต (พย.บ.)'],
+        ['Doctor of Medicine (M.D.)', 'แพทยศาสตรบัณฑิต (พ.บ.)'], ['Bachelor’s degree (other)', 'ปริญญาตรี (อื่น ๆ)']]),
+      PG('Master', 'ปริญญาโท', [
+        ['Master of Arts (M.A.)', 'ศิลปศาสตรมหาบัณฑิต (ศศ.ม.)'], ['Master of Science (M.Sc.)', 'วิทยาศาสตรมหาบัณฑิต (วท.ม.)'],
+        ['Master of Engineering (M.Eng.)', 'วิศวกรรมศาสตรมหาบัณฑิต (วศ.ม.)'], ['Master of Business Administration (MBA)', 'บริหารธุรกิจมหาบัณฑิต (บธ.ม.)'],
+        ['Master of Economics (M.Econ.)', 'เศรษฐศาสตรมหาบัณฑิต (ศ.ม.)'], ['Master of Laws (LL.M.)', 'นิติศาสตรมหาบัณฑิต (น.ม.)'],
+        ['Master of Public Administration (MPA)', 'รัฐประศาสนศาสตรมหาบัณฑิต (รป.ม.)'], ['Master of Political Science (M.Pol.Sc.)', 'รัฐศาสตรมหาบัณฑิต (ร.ม.)'],
+        ['Master of Education (M.Ed.)', 'ครุศาสตรมหาบัณฑิต (ค.ม.)'], ['Master of Public Health (MPH)', 'สาธารณสุขศาสตรมหาบัณฑิต (ส.ม.)'],
+        ['Master’s degree (other)', 'ปริญญาโท (อื่น ๆ)']]),
+      PG('Doctorate', 'ปริญญาเอก', [
+        ['Doctor of Philosophy (Ph.D.)', 'ปรัชญาดุษฎีบัณฑิต (ปร.ด.)'], ['Doctor of Education (Ed.D.)', 'ครุศาสตรดุษฎีบัณฑิต (ค.ด.)'],
+        ['Doctor of Business Administration (DBA)', 'บริหารธุรกิจดุษฎีบัณฑิต (บธ.ด.)'], ['Doctor of Public Administration (DPA)', 'รัฐประศาสนศาสตรดุษฎีบัณฑิต (รป.ด.)'],
+        ['Doctor of Engineering (D.Eng.)', 'วิศวกรรมศาสตรดุษฎีบัณฑิต (วศ.ด.)'], ['Doctor of Science (D.Sc.)', 'วิทยาศาสตรดุษฎีบัณฑิต (วท.ด.)'],
+        ['Doctorate (other)', 'ปริญญาเอก (อื่น ๆ)'], ['Postdoctoral fellowship', 'นักวิจัยหลังปริญญาเอก']]),
+      PG('School, vocational & other', 'มัธยม อาชีวะ และอื่น ๆ', [
+        ['Lower Secondary Certificate (Mathayom 3)', 'มัธยมศึกษาตอนต้น (ม.3)'], ['Upper Secondary Certificate (Mathayom 6)', 'มัธยมศึกษาตอนปลาย (ม.6)'],
+        ['Vocational Certificate (Vocational Cert.)', 'ประกาศนียบัตรวิชาชีพ (ปวช.)'], ['High Vocational Certificate (High Voc. Cert.)', 'ประกาศนียบัตรวิชาชีพชั้นสูง (ปวส.)'],
+        ['Associate Degree', 'อนุปริญญา'], ['Diploma', 'ประกาศนียบัตร'], ['Graduate Diploma', 'ประกาศนียบัตรบัณฑิต (ป.บัณฑิต)']])
+    ],
+    lang: [
+      PG('Thai & common', 'ไทยและภาษาที่ใช้บ่อย', [['Thai', 'ไทย'], ['Japanese', 'ญี่ปุ่น'], ['German', 'เยอรมัน'], ['Korean', 'เกาหลี']]),
+      PG('UN official languages', 'ภาษาทางการของสหประชาชาติ', [['Arabic', 'อาหรับ'], ['Chinese', 'จีน'], ['English', 'อังกฤษ'], ['French', 'ฝรั่งเศส'], ['Russian', 'รัสเซีย'], ['Spanish', 'สเปน']]),
+      PG('Other', 'อื่น ๆ', [['Lao', 'ลาว'], ['Burmese', 'พม่า'], ['Khmer', 'เขมร'], ['Vietnamese', 'เวียดนาม'], ['Malay', 'มลายู'], ['Indonesian', 'อินโดนีเซีย'],
+        ['Hindi', 'ฮินดี'], ['Portuguese', 'โปรตุเกส'], ['Italian', 'อิตาลี']])
+    ]
+  };
+  // Lists that store a KEY (shown in the language of the screen or document); anything typed under “Other” is stored as typed.
+  var KEYED = {
+    honors: [['first', 'First Class Honours', 'เกียรตินิยมอันดับ 1'], ['firstGold', 'First Class Honours with Gold Medal', 'เกียรตินิยมอันดับ 1 เหรียญทอง'],
+      ['second', 'Second Class Honours', 'เกียรตินิยมอันดับ 2'], ['summa', 'Summa cum laude', 'Summa cum laude'], ['magna', 'Magna cum laude', 'Magna cum laude'],
+      ['cum', 'Cum laude', 'Cum laude'], ['distinction', 'With Distinction', 'ผลการเรียนดีเด่น'], ['merit', 'With Merit', 'ผลการเรียนดี']],
+    prof: [['native', 'Mother tongue', 'ภาษาแม่'], ['proficient', 'Proficient', 'เชี่ยวชาญ'], ['fluent', 'Fluent', 'คล่องแคล่ว'], ['advanced', 'Advanced', 'ระดับสูง'],
+      ['good', 'Good', 'ดี'], ['intermediate', 'Intermediate', 'ระดับกลาง'], ['fair', 'Fair', 'พอใช้'], ['basic', 'Basic', 'พื้นฐาน'], ['beginner', 'Beginner', 'เริ่มต้น']]
+  };
+  function pickKeyOf(name, v) {
+    var s = String(v == null ? '' : v).trim(); if (!s) return '';
+    var l = KEYED[name] || [], lo = s.toLowerCase();
+    for (var i = 0; i < l.length; i++) if (l[i][0].toLowerCase() === lo || l[i][1].toLowerCase() === lo || l[i][2] === s) return l[i][0];
+    return '';
+  }
+  function pickLabel(name, v, L) {
+    if (v == null || v === '') return '';
+    var k = pickKeyOf(name, v); if (!k) return String(v);
+    var it = KEYED[name].filter(function (x) { return x[0] === k; })[0];
+    return (L || lang) === 'th' ? it[2] : it[1];
+  }
+  function pickField(id, lab, v, name) {
+    var key = v ? pickKeyOf(name, v) : '', other = !!v && !key;
+    var opts = '<option value="">—</option>' + KEYED[name].map(function (it) { return '<option value="' + it[0] + '"' + (key === it[0] ? ' selected' : '') + '>' + esc(it[1] + ' · ' + it[2]) + '</option>'; }).join('') +
+      '<option value="__other"' + (other ? ' selected' : '') + '>' + esc(t('pickOther')) + '</option>';
+    return '<div class="fld"><label class="lbl" for="' + id + '">' + esc(lab) + '</label><select class="input pickSel" id="' + id + '">' + opts + '</select>' +
+      '<input class="input" id="' + id + '_o" value="' + esc(other ? v : '') + '" placeholder="' + esc(t('pickType')) + '" style="margin-top:8px"' + (other ? '' : ' hidden') + ' autocomplete="off"></div>';
+  }
+  function pickVal(id) {
+    var sel = document.getElementById(id); if (!sel) return '';
+    if (sel.value === '__other') { var o = document.getElementById(id + '_o'); return o ? o.value.trim() : ''; }
+    return sel.value;
+  }
+  function fillSelect(name, idEn, idTh) {
+    var h = '<div class="fld"><label class="lbl" for="fs_' + idEn + '">' + esc(t('pickCommon')) + '</label><select class="input fillSel" id="fs_' + idEn + '" data-list="' + name + '" data-en="' + idEn + '" data-th="' + idTh + '"><option value="">—</option>';
+    PICKS[name].forEach(function (g, gi) {
+      h += '<optgroup label="' + esc(lang === 'th' ? g.th : g.en) + '">' + g.items.map(function (it, ii) { return '<option value="' + gi + ':' + ii + '">' + esc(it[0] + ' · ' + it[1]) + '</option>'; }).join('') + '</optgroup>';
+    });
+    return h + '</select></div>';
+  }
+  function fillApply(sel) {
+    var m = /^(\d+):(\d+)$/.exec(sel.value); if (!m) return;
+    var it = PICKS[sel.getAttribute('data-list')][+m[1]].items[+m[2]];
+    var a = document.getElementById(sel.getAttribute('data-en')), b = document.getElementById(sel.getAttribute('data-th'));
+    if (a) a.value = it[0]; if (b) b.value = it[1];
+  }
+  function tNorm(x) { return String(x || '').trim().replace(/\.$/, '').toLowerCase(); }
+  function titleThOf(en) { var k = tNorm(en); if (!k) return ''; var r = ''; PICKS.title.forEach(function (g) { g.items.forEach(function (it) { if (!r && tNorm(it[0]) === k) r = it[1]; }); }); return r; }
+  function titleEnOf(th) { var k = tNorm(th); if (!k) return ''; var r = ''; PICKS.title.forEach(function (g) { g.items.forEach(function (it) { if (!r && tNorm(it[1]) === k) r = it[0]; }); }); return r; }
+  function titleFor(p, L) {
+    var en = (p && p.title) || '', th = (p && p.titleTh) || '';
+    return L === 'th' ? (th || titleThOf(en) || en) : (en || titleEnOf(th) || th);
+  }
+
+  // Periods (start → end, counted inclusively: 1 Jan – 31 Dec = 1 year). Month-only dates count from the 1st / to the last day of the month.
+  function dimOf(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+  function parsePart(s, last) {
+    var m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(String(s || '')); if (!m) return null;
+    var y = +m[1], mo = +m[2]; if (mo < 1 || mo > 12) return null;
+    var dm = dimOf(y, mo), d = m[3] ? +m[3] : (last ? dm : 1); if (d < 1 || d > dm) return null;
+    return { y: y, m: mo, d: d };
+  }
+  function periodCalc(s, e, cur) {
+    var a = parsePart(s, false); if (!a) return null; var b;
+    if (cur) { var n = new Date(); b = { y: n.getFullYear(), m: n.getMonth() + 1, d: n.getDate() }; }
+    else { b = parsePart(e, true); if (!b) return null; }
+    var x = new Date(Date.UTC(b.y, b.m - 1, b.d + 1)), B = { y: x.getUTCFullYear(), m: x.getUTCMonth() + 1, d: x.getUTCDate() };
+    if (Date.UTC(B.y, B.m - 1, B.d) <= Date.UTC(a.y, a.m - 1, a.d)) return cur ? null : { bad: true };
+    var y = B.y - a.y, mo = B.m - a.m, d = B.d - a.d, pm = B.m, py = B.y;
+    while (d < 0) { pm--; if (pm < 1) { pm = 12; py--; } d += dimOf(py, pm); mo--; }
+    while (mo < 0) { mo += 12; y--; }
+    return { y: y, m: mo, d: d };
+  }
+  function periodText(s, e, cur, L) {
+    var c = periodCalc(s, e, cur); if (!c || c.bad) return '';
+    var T = function (k) { return tt(k, L || lang); }, parts = [];
+    if (c.y) parts.push(c.y + ' ' + T(c.y === 1 ? 'pYear' : 'pYears'));
+    if (c.m) parts.push(c.m + ' ' + T(c.m === 1 ? 'pMonth' : 'pMonths'));
+    if (c.d) parts.push(c.d + ' ' + T(c.d === 1 ? 'pDay' : 'pDays'));
+    return parts.join(' ');
+  }
+  function periodLine(s, e, cur) {
+    var c = periodCalc(s, e, cur); if (!c) return '';
+    if (c.bad) return t('periodBad');
+    return t('periodLbl') + ': ' + periodText(s, e, cur) + (cur ? ' (' + t('periodToday') + ')' : '');
+  }
+  function durSuffix(s, e, cur, L) {
+    if (!(rb && rb.draft && rb.draft.showDuration)) return '';
+    var x = periodText(s, e, cur, L); return x ? ' (' + x + ')' : '';
+  }
+  function dateInput(id, v, extra) {
+    v = v || ''; var o7 = v.length === 7 ? v : '';
+    return '<input class="input" type="date" id="' + id + '" value="' + esc(o7 ? o7 + '-01' : v) + '"' + (o7 ? ' data-orig7="' + esc(o7) + '"' : '') + ' ' + (extra || '') + ' autocomplete="off">';
+  }
+  function dateVal(id) {
+    var el = document.getElementById(id); if (!el) return '';
+    var v = el.value.trim(), o = el.getAttribute('data-orig7'); return o && v === o + '-01' ? o : v;
+  }
+  function updatePeriodForm() {
+    var box = document.getElementById('r_period'); if (!box) return;
+    var cur = on('r_current'), e = cur ? '' : dateVal('r_endDate'), c = periodCalc(dateVal('r_startDate'), e, cur);
+    box.textContent = periodLine(dateVal('r_startDate'), e, cur); box.className = 'period' + (c && c.bad ? ' bad' : '');
+  }
+  function updatePeriodSince() {
+    var box = document.getElementById('f_cur_period'); if (!box) return;
+    var v = dateVal('f_cur_since'); box.textContent = v ? periodLine(v, '', true) : '';
+  }
+
+  // ---------- Storage safety (v1.7) ----------
+  Object.assign(I18N.en, {
+    storWarn: 'Storage is {p}% full ({used} of {quota}). Back up now and remove big files you no longer need.',
+    storFull: 'Storage is full. Your latest change may NOT have been saved. Make a backup file, then delete large files or the safety snapshot (Settings).',
+    storOpen: 'Open Settings', storDismiss: 'Dismiss',
+    bkRemind: 'It has been over 30 days since your last backup. Make one in Settings.',
+    errSpace: 'Not enough free space on this device for this file (about {free} left). Free some space first.',
+    errFull: 'Storage is full, so this could not be saved. Make a backup, then delete large files or the safety snapshot in Settings.',
+    errSnapSpace: 'Not enough space to make a safety copy first. Save a backup file, delete the old safety snapshot in Settings, then try again.',
+    storPct: '{p}% used · {free} free', storLargest: 'Largest items', storManage: 'Manage documents', snapDelete: 'Delete snapshot'
+  });
+  Object.assign(I18N.th, {
+    storWarn: 'พื้นที่จัดเก็บใช้ไปแล้ว {p}% ({used} จาก {quota}) โปรดสำรองข้อมูลและลบไฟล์ใหญ่ที่ไม่จำเป็น',
+    storFull: 'พื้นที่จัดเก็บเต็ม การเปลี่ยนแปลงล่าสุดอาจไม่ถูกบันทึก โปรดสร้างไฟล์สำรอง แล้วลบไฟล์ใหญ่หรือสแนปช็อตความปลอดภัย (ในการตั้งค่า)',
+    storOpen: 'เปิดการตั้งค่า', storDismiss: 'ปิด',
+    bkRemind: 'ผ่านมากว่า 30 วันแล้วนับจากการสำรองข้อมูลครั้งล่าสุด โปรดสำรองข้อมูลในการตั้งค่า',
+    errSpace: 'พื้นที่ว่างในอุปกรณ์ไม่พอสำหรับไฟล์นี้ (เหลือประมาณ {free}) โปรดเพิ่มพื้นที่ว่างก่อน',
+    errFull: 'พื้นที่จัดเก็บเต็ม จึงบันทึกไม่ได้ โปรดสำรองข้อมูล แล้วลบไฟล์ใหญ่หรือสแนปช็อตความปลอดภัยในการตั้งค่า',
+    errSnapSpace: 'พื้นที่ไม่พอสำหรับสร้างสำเนาเพื่อความปลอดภัยก่อน โปรดบันทึกไฟล์สำรอง ลบสแนปช็อตเก่าในการตั้งค่า แล้วลองอีกครั้ง',
+    storPct: 'ใช้ไปแล้ว {p}% · ว่าง {free}', storLargest: 'รายการที่ใหญ่ที่สุด', storManage: 'จัดการเอกสาร', snapDelete: 'ลบสแนปช็อต'
+  });
+  var storeNote = { full: false, dismissed: {} };
+  function fmtMB(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : Math.round(b / 1048576) + ' MB'; }
+  async function storageStatus() {
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        var e = await navigator.storage.estimate();
+        if (e && e.quota) return { usage: e.usage || 0, quota: e.quota, free: e.quota - (e.usage || 0), pct: Math.round(100 * (e.usage || 0) / e.quota) };
+      }
+    } catch (x) { /* unsupported */ }
+    return null;
+  }
+  async function ensureSpace(bytes) {
+    var st = await storageStatus(); if (!st) return;
+    if (st.free < bytes * 2 + 10 * 1048576) { storageCheck(); throw new Error(t('errSpace').replace('{free}', fmtMB(Math.max(0, st.free)))); }
+  }
+  function isQuota(e) { return !!e && (e.name === 'QuotaExceededError' || /quota/i.test(String(e.message || ''))); }
+  function storeFailed(e) {
+    if (!isQuota(e)) return e;
+    storeNote.full = true; storageCheck();
+    var er = new Error(t('errFull')); er.name = 'QuotaExceededError'; return er;
+  }
+  function paintStoreBanner(note) {
+    var el = document.getElementById('storeBanner');
+    if (!note || (note.lvl !== 'full' && storeNote.dismissed[note.lvl])) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'storeBanner'; el.setAttribute('role', 'alert'); var m = document.getElementById('main'); m.parentNode.insertBefore(el, m); }
+    el.className = 'storeBanner ' + note.lvl;
+    el.innerHTML = '<span>' + esc(note.msg) + '</span> <a href="' + (note.href || '#settings') + '">' + esc(note.cta || t('storOpen')) + '</a>' +
+      (note.lvl === 'full' ? '' : '<button type="button" data-action="store-dismiss" data-lvl="' + note.lvl + '" aria-label="' + esc(t('storDismiss')) + '">×</button>');
+  }
+  async function storageCheck() {
+    try {
+      var st = await storageStatus(), note = null;
+      if (storeNote.full || (st && st.pct >= 95)) note = { lvl: 'full', msg: t('storFull') };
+      else if (st && st.pct >= 80) note = { lvl: 'warn', msg: t('storWarn').replace('{p}', st.pct).replace('{used}', fmtMB(st.usage)).replace('{quota}', fmtMB(st.quota)) };
+      else {
+        var ws = await initWorkspace(), n = (await repo.list('persons')).length;
+        var age = ws.lastBackupAt ? (Date.now() - Date.parse(ws.lastBackupAt)) / 86400000 : 9999;
+        if (n > 0 && age > 14 && currentRoute().id !== 'home') note = { lvl: 'info', msg: t('bkRemind'), href: '#home', cta: t('bkNow') };
+      }
+      paintStoreBanner(note);
+    } catch (e) { /* never block the app */ }
+  }
+  function requestPersist() {
+    try { if (navigator.storage && navigator.storage.persisted) navigator.storage.persisted().then(function (p) { if (!p && navigator.storage.persist) navigator.storage.persist(); }); } catch (e) { /* ignore */ }
+  }
+
+  // ---------- Backup safety net (v1.8) ----------
+  Object.assign(I18N.en, {
+    bkRemind: 'It has been over 14 days since your last backup. Tap Back up now on the Home page.',
+    bkQuickPass: 'Protect the backup with a passphrase (optional)', bkQuickPassPh: 'Passphrase, at least 6 characters',
+    bkQuickWhere: 'Next step: tap Save, then choose Files and iCloud Drive (or send it to yourself). The backup is not finished until it is saved somewhere outside this browser.',
+    bkQuickDone: 'Backup saved. To be sure it is good, use Settings → Check a backup file.',
+    bkQuickCancelled: 'Not saved yet. Tap Save again and choose where to keep it.',
+    chkTitle: 'Check a backup file', chkNote: 'Opens a backup file, tests that it is complete and readable, and compares it with this device. Nothing is changed.',
+    chkPick: 'Choose a backup file', chkOk: 'The backup is complete and readable.',
+    chkMade: 'Made {d} on {dev}', chkCounts: '{p} people, {r} records, {m} documents, {f} files', chkFiles: 'Every file inside was checked.', chkNoFiles: 'This backup has no attached files.',
+    chkSame: 'Everything on this device is in this backup.', chkNewer: '{n} items on this device are newer than, or missing from, this backup. Make a new backup.',
+    chkMore: '{n} items in the backup are not on this device (a restore would add them).', chkEnc: 'The backup is protected by a passphrase and was opened with it.',
+    a2hsTitle: 'Keep your data safer', a2hsBody: 'Open this page in Safari, tap Share, then “Add to Home Screen”, and open the app from the Home Screen icon. The browser is then much less likely to clear your data.', a2hsHide: 'Hide'
+  });
+  Object.assign(I18N.th, {
+    bkRemind: 'ผ่านมากว่า 14 วันแล้วนับจากการสำรองข้อมูลครั้งล่าสุด แตะ “สำรองข้อมูลเลย” ที่หน้าหลัก',
+    bkQuickPass: 'ป้องกันไฟล์สำรองด้วยรหัสผ่าน (ไม่บังคับ)', bkQuickPassPh: 'รหัสผ่านอย่างน้อย 6 ตัวอักษร',
+    bkQuickWhere: 'ขั้นต่อไป: แตะบันทึก แล้วเลือก “ไฟล์” และ iCloud Drive (หรือส่งให้ตัวเอง) การสำรองข้อมูลจะยังไม่เสร็จจนกว่าจะบันทึกไว้นอกเบราว์เซอร์นี้',
+    bkQuickDone: 'บันทึกไฟล์สำรองแล้ว หากต้องการตรวจสอบ ใช้ ตั้งค่า → ตรวจสอบไฟล์สำรอง',
+    bkQuickCancelled: 'ยังไม่ได้บันทึก แตะบันทึกอีกครั้งแล้วเลือกที่เก็บไฟล์',
+    chkTitle: 'ตรวจสอบไฟล์สำรอง', chkNote: 'เปิดไฟล์สำรอง ทดสอบว่าครบถ้วนและอ่านได้ และเทียบกับข้อมูลในเครื่องนี้ โดยไม่เปลี่ยนแปลงข้อมูลใด ๆ',
+    chkPick: 'เลือกไฟล์สำรอง', chkOk: 'ไฟล์สำรองครบถ้วนและอ่านได้',
+    chkMade: 'สร้างเมื่อ {d} บน {dev}', chkCounts: '{p} บุคคล {r} รายการ {m} เอกสาร {f} ไฟล์', chkFiles: 'ตรวจทุกไฟล์ที่แนบมาแล้ว', chkNoFiles: 'ไฟล์สำรองนี้ไม่มีไฟล์แนบ',
+    chkSame: 'ข้อมูลทั้งหมดในเครื่องนี้อยู่ในไฟล์สำรองนี้แล้ว', chkNewer: 'มี {n} รายการในเครื่องนี้ที่ใหม่กว่าหรือไม่มีในไฟล์สำรองนี้ ควรสำรองข้อมูลใหม่',
+    chkMore: 'มี {n} รายการในไฟล์สำรองที่ไม่มีในเครื่องนี้ (การกู้คืนจะเพิ่มให้)', chkEnc: 'ไฟล์สำรองมีรหัสผ่านและเปิดได้ด้วยรหัสผ่านที่ใส่',
+    a2hsTitle: 'เก็บข้อมูลให้ปลอดภัยขึ้น', a2hsBody: 'เปิดหน้านี้ใน Safari แตะแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” จากนั้นเปิดแอปจากไอคอนบนหน้าจอโฮม เบราว์เซอร์จะลบข้อมูลของคุณน้อยลงมาก', a2hsHide: 'ซ่อน'
+  });
+  var ckFile = null;
+  async function quickBackup(btn) {
+    Array.prototype.forEach.call(document.querySelectorAll('.qbOut'), function (x) { x.innerHTML = ''; });
+    var card = btn.closest('.card'), out = card && card.querySelector('.qbOut'), pi = document.getElementById('qbPass'), pass = pi ? pi.value : '';
+    if (!out) return;
+    if ((await repo.list('persons')).length === 0) { out.innerHTML = warnP(t('bkNoPeople')); return; }
+    if (pass && pass.length < 6) { out.innerHTML = warnP(t('bkShort')); return; }
+    btn.disabled = true; bkState.pending = null;
+    try {
+      var b = await createBackup({ ids: null, withFiles: true, pass: pass, say: function (m) { out.innerHTML = '<p class="sub">' + esc(m) + '</p>'; } });
+      bkState.pending = { b: b, counts: true };
+      var c = b.manifest.counts;
+      out.innerHTML = '<p><span class="pill ok">' + esc(t('bkReady')) + '</span></p><p class="sub">' + esc(b.name + ' · ' + fmtSize(b.blob.size) + ' · ' + fillT(t('chkCounts'), { p: c.persons, r: c.records, m: c.documents, f: c.files })) + '</p>' +
+        '<p class="sub">' + esc(t('bkQuickWhere')) + '</p><button class="btn" data-action="save-backup">' + esc(t('bkSave')) + '</button><p id="bkSaved" class="sub" style="margin-top:8px"></p>';
+    } catch (e) { out.innerHTML = warnP(errMsg(e)); }
+    btn.disabled = false;
+  }
+  async function checkBackupFile(file, pass) {
+    var out = q('ckOut'); ckFile = file;
+    try {
+      var enc = await isEncrypted(file), blob = file;
+      if (enc && !pass) {
+        out.innerHTML = '<p>' + esc(t('rsPassAsk')) + '</p><div class="fld"><input id="ckPass" type="password" class="input" autocomplete="off" aria-label="' + esc(t('bkPass')) + '"></div><button class="btn" data-action="check-go">' + esc(t('rsRead')) + '</button>';
+        return;
+      }
+      if (enc) blob = await decryptBlob(file, pass);
+      var bk = await readBackup(blob, ''); await verifyZip(blob, bk.manifest);
+      var local = await localIndex(), notLocal = 0, newer = 0;
+      TABLES.forEach(function (k) {
+        var seen = {};
+        (bk.data.tables[k] || []).forEach(function (x) { seen[x.id] = x; if (!local.rows[k][x.id]) notLocal++; });
+        Object.keys(local.rows[k]).forEach(function (id) { var l = local.rows[k][id], b = seen[id]; if (!b || l.updatedAt > b.updatedAt) newer++; });
+      });
+      var m = bk.manifest, c = m.counts || {};
+      out.innerHTML = '<p><span class="pill ok">' + esc(t('chkOk')) + '</span></p>' +
+        '<p class="sub">' + esc(fillT(t('chkMade'), { d: fmtDate(String(m.createdAt).slice(0, 10)), dev: m.deviceName || '?' })) + '</p>' +
+        '<p class="sub">' + esc(fillT(t('chkCounts'), { p: c.persons || 0, r: c.records || 0, m: c.documents || 0, f: c.files || 0 })) + ' · ' + esc(t(m.withFiles ? 'chkFiles' : 'chkNoFiles')) + (enc ? ' ' + esc(t('chkEnc')) : '') + '</p>' +
+        (newer ? warnP(fillT(t('chkNewer'), { n: newer })) : '<p class="sub"><b>' + esc(t('chkSame')) + '</b></p>') +
+        (notLocal ? '<p class="sub">' + esc(fillT(t('chkMore'), { n: notLocal })) + '</p>' : '');
+    } catch (e) { out.innerHTML = warnP(errMsg(e)); }
+  }
+
 
   // ---------- Database (IndexedDB) ----------
   var DB_NAME = 'profilevault', DB_VERSION = 2, DATA_SCHEMA = 1;
@@ -497,12 +815,12 @@
     });
     return dbPromise;
   }
-  function reqP(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; }); }
+  function reqP(r) { return new Promise(function (res, rej) { r.onsuccess = function () { res(r.result); }; r.onerror = function () { rej(storeFailed(r.error)); }; }); }
   function txDone(tx) {
     return new Promise(function (res, rej) {
-      tx.oncomplete = function () { res(); };
-      tx.onerror = function () { rej(tx.error); };
-      tx.onabort = function () { rej(tx.error || new Error('Transaction aborted')); };
+      tx.oncomplete = function () { if (storeNote.full && tx.mode === 'readwrite') { storeNote.full = false; storageCheck(); } res(); };
+      tx.onerror = function () { rej(storeFailed(tx.error)); };
+      tx.onabort = function () { rej(storeFailed(tx.error || new Error('Transaction aborted'))); };
     });
   }
   function uuid() {
@@ -796,7 +1114,8 @@
       tx.objectStore('snapshots').put({ id: 'safety', blob: blob, name: name, size: blob.size, createdAt: nowIso() });
       await txDone(tx);
     },
-    get: async function () { var db = await openDb(); return (await reqP(db.transaction('snapshots').objectStore('snapshots').get('safety'))) || null; }
+    get: async function () { var db = await openDb(); return (await reqP(db.transaction('snapshots').objectStore('snapshots').get('safety'))) || null; },
+    del: async function () { var db = await openDb(), tx = db.transaction('snapshots', 'readwrite'); tx.objectStore('snapshots').delete('safety'); await txDone(tx); }
   };
 
   async function collectBackup(ids) {
@@ -861,7 +1180,11 @@
     });
     return r;
   }
-  async function takeSafetySnapshot(say) { var b = await createBackup({ ids: null, withFiles: true, say: say }); await snap.put(b.blob, b.name); }
+  async function takeSafetySnapshot(say) {
+    var st = await storageStatus();
+    if (st) { var old = await snap.get(), oldSz = old ? old.size : 0; if (st.free + oldSz < (st.usage - oldSz) * 1.1 + 10 * 1048576) throw new Error(t('errSnapSpace')); }
+    var b = await createBackup({ ids: null, withFiles: true, say: say }); await snap.put(b.blob, b.name);
+  }
   async function normalizePhotos() {
     var all = await repo.list('photos'), by = {};
     all.forEach(function (x) { if (x.active) (by[x.personId] = by[x.personId] || []).push(x); });
@@ -949,11 +1272,13 @@
     var act = c.photos.filter(function (x) { return x.active; })[0];
     return { docType: docType, lang: lang, name: '', sections: sectionsFor(docType), exclude: {}, filters: { tags: [], from: '', hidePrivate: true },
              photoId: act ? act.id : '', contactIds: ids, personal: { dob: false, pob: false, nationality: false, nid: false }, summary: { en: '', th: '' },
-             addressId: '', headline: true, currentShow: { work: true, study: true }, pkg: { list: 'auto', checks: {}, sel: {}, links: {} } };
+             addressId: '', headline: true, dateStyle: 'month', showDuration: false, currentShow: { work: true, study: true }, pkg: { list: 'auto', checks: {}, sel: {}, links: {} } };
   }
   function normDraft(dr) {
     if (!dr.currentShow) dr.currentShow = { work: true, study: true };
     if (dr.addressId === undefined) dr.addressId = '';
+    if (!dr.dateStyle) dr.dateStyle = 'month';
+    if (dr.showDuration === undefined) dr.showDuration = false;
     if (dr.headline === undefined) dr.headline = true;
     if (!dr.pkg) dr.pkg = { list: 'auto', checks: {}, sel: {}, links: {} };
     if (!dr.pkg.links) dr.pkg.links = {};
@@ -1104,7 +1429,7 @@
     if (show.work && curHasWork(p)) {
       var job = cvText(c.job, L), org = cvText(c.org, L);
       h += '<div class="cv-item"><div class="cv-row"><span><b>' + esc(job) + '</b>' + (org ? (job ? ', ' : '') + esc(org) : '') + '</span><span class="cv-date">' +
-        (c.since ? esc(fmtDate(c.since, L) + ' – ' + T('present')) : '') + '</span></div>' + cvList(cvText(c.duties, L)) + '</div>';
+        (c.since ? esc((rb.draft && rb.draft.dateStyle === 'full' ? fmtDate(c.since, L) : fmtDate(c.since.slice(0, 7), L)) + ' – ' + T('present') + durSuffix(c.since, '', true, L)) : '') + '</span></div>' + cvList(cvText(c.duties, L)) + '</div>';
     }
     if (show.study && curHasStudy(p)) {
       var sc = cvText(c.school, L), gr = cvText(c.grade, L), mj = cvText(c.major, L);
@@ -1133,16 +1458,18 @@
     return sec.max ? l.slice(0, sec.max) : l;
   }
 
+  function cvDate(s, L) { return rb.draft && rb.draft.dateStyle === 'full' ? fmtDate(s, L) : fmtDate(String(s).slice(0, 7), L); }
   function cvRange(r, L) {
-    var a = r.startDate ? fmtDate(r.startDate, L) : '', b = r.current ? tt('present', L) : (r.endDate ? fmtDate(r.endDate, L) : '');
-    if (r.type === 'award' || r.type === 'talk' || r.type === 'publication') return a;
+    if (r.type === 'award' || r.type === 'talk' || r.type === 'publication') return r.startDate ? fmtDate(r.startDate, L) : '';
     if (r.type === 'reference') return '';
-    return a && b && a !== b ? a + ' – ' + b : (a || b);
+    var a = r.startDate ? cvDate(r.startDate, L) : '', b = r.current ? tt('present', L) : (r.endDate ? cvDate(r.endDate, L) : '');
+    var out = a && b && a !== b ? a + ' – ' + b : (a || b);
+    return out ? out + durSuffix(r.startDate, r.current ? '' : r.endDate, r.current, L) : out;
   }
   function cvList(txt) { var l = String(txt || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean); return l.length ? '<ul>' + l.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : ''; }
   function cvItem(r, L) {
     var d = r.data || {}, T = function (k) { return tt(k, L); }, org = cvText(r.organization, L), sub = [], extra = '';
-    if (r.type === 'education') sub = [d.field, d.country, d.gpa ? T('fGpa') + ': ' + d.gpa : '', d.honors];
+    if (r.type === 'education') sub = [d.field, d.country, d.gpa ? T('fGpa') + ': ' + d.gpa : '', pickLabel('honors', d.honors, L)];
     if (r.type === 'experience') { sub = [d.kind ? T('x_' + d.kind) : '', d.location, d.teamSize ? T('lblTeam') + ': ' + d.teamSize : '', d.budget ? T('lblBudget') + ': ' + d.budget : '']; extra = cvList(d.responsibilities) + cvList(d.achievements); }
     if (r.type === 'training') sub = [d.trainingType ? T('x_' + d.trainingType) : '', d.location, d.instructor, d.hours ? d.hours + ' ' + T('hrsWord') : ''];
     if (r.type === 'award') sub = [d.level, d.category, d.result];
@@ -1160,9 +1487,10 @@
   }
   function cvLanguages(items, L) {
     return items.map(function (r) {
-      var d = r.data || {}, T = function (k) { return tt(k, L); };
-      var det = [d.speaking ? T('fSpeaking') + ': ' + d.speaking : '', d.writing ? T('fWriting') + ': ' + d.writing : '', d.test].filter(Boolean).join(' · ');
-      return '<p><b>' + esc(cvText(r.title, L)) + (d.level ? ' (' + esc(d.level) + ')' : '') + '</b>' + (det ? ' — ' + esc(det) : '') + '</p>';
+      var d = r.data || {}, T = function (k) { return tt(k, L); }, pl = function (k) { return pickLabel('prof', d[k], L); };
+      var det = [d.speaking ? T('fSpeaking') + ': ' + pl('speaking') : '', d.writing ? T('fWriting') + ': ' + pl('writing') : '',
+        d.listening ? T('fListening') + ': ' + pl('listening') : '', d.reading ? T('fReading') + ': ' + pl('reading') : '', d.test].filter(Boolean).join(' · ');
+      return '<p><b>' + esc(cvText(r.title, L)) + (d.level ? ' (' + esc(pl('level')) + ')' : '') + '</b>' + (det ? ' — ' + esc(det) : '') + '</p>';
     }).join('');
   }
   function cvSkills(items, L) {
@@ -1171,7 +1499,7 @@
     return order.map(function (k) { return '<p><b>' + esc(k === 'other' ? tt('x_other', L) : tt('x_' + k, L)) + ':</b> ' + esc(g[k].join(', ')) + '</p>'; }).join('');
   }
   function renderCv(L, photoSrc) {
-    var c = rb.cache, d = rb.draft, p = c.p, name = (p.title ? p.title + ' ' : '') + (nm(p, L) || nm(p, L === 'th' ? 'en' : 'th') || p.preferredName || '');
+    var c = rb.cache, d = rb.draft, p = c.p, name = (titleFor(p, L) ? titleFor(p, L) + (L === 'th' ? '' : ' ') : '') + (nm(p, L) || nm(p, L === 'th' ? 'en' : 'th') || p.preferredName || '');
     var contacts = CONTACT_KINDS.reduce(function (acc, k) { return acc.concat(c.contacts.filter(function (x) { return x.kind === k && d.contactIds.indexOf(x.id) >= 0 && x.id !== d.addressId; })); }, []).map(contactText);
     var adr = d.addressId ? c.contacts.filter(function (x) { return x.id === d.addressId; })[0] : null, adrTxt = adr ? contactText(adr) : '';
     var hl = d.headline ? curHeadline(p, L, d.currentShow || { work: true, study: true }) : '';
@@ -1228,7 +1556,9 @@
     var tg = c.tagsAll.map(function (g) { return '<label class="chk" style="display:inline-flex;margin-right:12px"><input type="checkbox" class="rbTag" value="' + esc(g) + '"' + (d.filters.tags.indexOf(g) >= 0 ? ' checked' : '') + '> #' + esc(g) + '</label>'; }).join('');
     h += '<div class="card"><h2>' + esc(t('rbFilters')) + '</h2>' + (tg ? '<label class="lbl">' + esc(t('rbTags')) + '</label><div>' + tg + '</div>' : '') +
       '<div class="fld" style="margin-top:10px"><label class="lbl" for="rbFrom">' + esc(t('rbFrom')) + '</label><input id="rbFrom" class="input" inputmode="numeric" maxlength="4" placeholder="2022" value="' + esc(d.filters.from) + '"></div>' +
-      '<label class="chk"><input type="checkbox" id="rbHP"' + (d.filters.hidePrivate ? ' checked' : '') + '> ' + esc(t('rbHidePrivate')) + '</label></div>';
+      '<label class="chk"><input type="checkbox" id="rbHP"' + (d.filters.hidePrivate ? ' checked' : '') + '> ' + esc(t('rbHidePrivate')) + '</label>' +
+      '<div class="fld" style="margin-top:10px"><label class="lbl" for="rbDS">' + esc(t('rbDateStyle')) + '</label><select id="rbDS" class="input"><option value="month"' + (d.dateStyle !== 'full' ? ' selected' : '') + '>' + esc(t('rbDSMonth')) + '</option><option value="full"' + (d.dateStyle === 'full' ? ' selected' : '') + '>' + esc(t('rbDSFull')) + '</option></select></div>' +
+      '<label class="chk"><input type="checkbox" id="rbDur"' + (d.showDuration ? ' checked' : '') + '> ' + esc(t('rbShowDur')) + '</label></div>';
     var maxOpts = function (v) { return [0, 1, 2, 3, 4, 5, 6, 8, 10].map(function (n) { return '<option value="' + n + '"' + (v === n ? ' selected' : '') + '>' + (n ? n : esc(t('rbAll'))) + '</option>'; }).join(''); };
     d.sections.forEach(function (sec, i) {
       var items = secItems(sec.key);
@@ -1361,6 +1691,8 @@
     if (el.classList.contains('rbItem')) { if (el.checked) delete d.exclude[el.getAttribute('data-id')]; else d.exclude[el.getAttribute('data-id')] = 1; refreshPreview(); return true; }
     if (el.classList.contains('rbTag')) { d.filters.tags = Array.prototype.map.call(document.querySelectorAll('.rbTag:checked'), function (x) { return x.value; }); initResume(); return true; }
     if (el.id === 'rbFrom') { d.filters.from = /^\d{4}$/.test(el.value.trim()) ? el.value.trim() : ''; if (type === 'change') initResume(); else refreshPreview(); return true; }
+    if (el.id === 'rbDS') { d.dateStyle = el.value === 'full' ? 'full' : 'month'; refreshPreview(); return true; }
+    if (el.id === 'rbDur') { d.showDuration = el.checked; refreshPreview(); return true; }
     if (el.id === 'rbHP') { d.filters.hidePrivate = el.checked; initResume(); return true; }
     if (el.classList.contains('rbContact')) { var id = el.getAttribute('data-id'), i = d.contactIds.indexOf(id); if (el.checked && i < 0) d.contactIds.push(id); if (!el.checked && i >= 0) d.contactIds.splice(i, 1); refreshPreview(); return true; }
     if (el.classList.contains('rbPers')) { d.personal[el.getAttribute('data-k')] = el.checked; refreshPreview(); return true; }
@@ -1376,7 +1708,7 @@
     d.list.forEach(function (x) { pm[x.id] = x; });
     var who = function (pid) { return multi && pm[pid] ? displayName(pm[pid]) : ''; }, addTags = function (l) { (l || []).forEach(function (g) { tags[g] = (tags[g] || 0) + 1; }); };
     d.list.forEach(function (x) {
-      idx.push({ kind: 'person', icon: '👤', pid: x.id, title: displayName(x), sub: otherName(x), href: '#people/' + x.id, tags: [], text: blobText([nm(x, 'en'), nm(x, 'th'), x.preferredName, x.title, x.nationality, x.placeOfBirth, x.notes].concat(CUR_FIELDS.map(function (k) { var o = (x.current || {})[k]; return o ? (o.en || '') + ' ' + (o.th || '') : ''; }))) });
+      idx.push({ kind: 'person', icon: '👤', pid: x.id, title: displayName(x), sub: otherName(x), href: '#people/' + x.id, tags: [], text: blobText([nm(x, 'en'), nm(x, 'th'), x.preferredName, x.title, x.titleTh, x.nationality, x.placeOfBirth, x.notes].concat(CUR_FIELDS.map(function (k) { var o = (x.current || {})[k]; return o ? (o.en || '') + ' ' + (o.th || '') : ''; }))) });
     });
     (await repo.list('records')).filter(function (r) { return pm[r.personId]; }).forEach(function (r) {
       var ti = biv(r.title), og = biv(r.organization), ds = biv(r.description), def = TYPE_DEFS[r.type]; addTags(r.tags);
@@ -1438,7 +1770,7 @@
     var item = function (r) {
       var def = TYPE_DEFS[r.type];
       return '<a class="tl-item" href="#people/' + esc(p.id) + '/rec/' + r.type + '/' + esc(r.id) + '"><b>' + def.icon + ' ' + esc(bi(r.title)) + '</b>' + (r.privacy !== 'public' ? ' <span class="pill">' + esc(t('privLbl')) + '</span>' : '') +
-        '<br><span class="sub" style="margin:0">' + esc([t(def.one), bi(r.organization), recRange(r)].filter(Boolean).join(' · ')) + '</span></a>';
+        '<br><span class="sub" style="margin:0">' + esc([t(def.one), bi(r.organization), recRangeP(r)].filter(Boolean).join(' · ')) + '</span></a>';
     }, html = '', year = '';
     dated.forEach(function (r) { var y = (r.startDate || r.endDate).slice(0, 4); if (y !== year) { year = y; html += '<div class="tl-year">' + y + '</div>'; } html += item(r); });
     if (undated.length) html += '<div class="tl-year">' + esc(t('tlNoDate')) + '</div>' + undated.map(item).join('');
@@ -1516,7 +1848,7 @@
   var yes = function (r) { return r.current ? 'Yes' : ''; };
   var XL_TYPES = [
     ['Education', 'education', [].concat(bcols('Qualification', function (r) { return r.title; }), bcols('Institution', function (r) { return r.organization; }), dcol('Field of study', 'field'), dcol('Country', 'country'),
-      ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }), ocol('Current', yes), dcol('GPA / grade', 'gpa'), dcol('Honors', 'honors'))],
+      ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }), ocol('Current', yes), dcol('GPA / grade', 'gpa'), ocol('Honors', function (r) { return pickLabel('honors', (r.data || {}).honors, 'en'); }))],
     ['Experience', 'experience', [].concat(bcols('Position', function (r) { return r.title; }), bcols('Organization', function (r) { return r.organization; }), dcol('Type', 'kind'), dcol('Location', 'location'),
       ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }), ocol('Current', yes), dcol('Team size', 'teamSize'), dcol('Budget / scale', 'budget'), dcol('Responsibilities', 'responsibilities'), dcol('Achievements', 'achievements'))],
     ['Training', 'training', [].concat(bcols('Course', function (r) { return r.title; }), bcols('Organizer', function (r) { return r.organization; }), dcol('Type', 'trainingType'), dcol('Location', 'location'),
@@ -1526,7 +1858,9 @@
     ['Projects', 'project', [].concat(bcols('Project', function (r) { return r.title; }), bcols('Organization', function (r) { return r.organization; }), dcol('Role', 'role'),
       ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }), ocol('Current', yes), dcol('Team size', 'teamSize'), dcol('Budget / scale', 'budget'), dcol('Objective', 'objective'), dcol('Skills used', 'skillsUsed'), dcol('Outcome', 'outcome'), dcol('Links', 'links'))],
     ['Skills', 'skill', [].concat(bcols('Skill', function (r) { return r.title; }), dcol('Category', 'category'), dcol('Level', 'level'), ncol('Years of experience', 'years'))],
-    ['Languages', 'language', [].concat(bcols('Language', function (r) { return r.title; }), dcol('Overall level', 'level'), dcol('Speaking', 'speaking'), dcol('Writing', 'writing'), dcol('Test / certificate', 'test'))],
+    ['Languages', 'language', [].concat(bcols('Language', function (r) { return r.title; }), ocol('Overall level', function (r) { return pickLabel('prof', (r.data || {}).level, 'en'); }), ocol('Speaking', function (r) { return pickLabel('prof', (r.data || {}).speaking, 'en'); }),
+      ocol('Writing', function (r) { return pickLabel('prof', (r.data || {}).writing, 'en'); }), dcol('Test / certificate', 'test'),
+      ocol('Listening', function (r) { return pickLabel('prof', (r.data || {}).listening, 'en'); }), ocol('Reading', function (r) { return pickLabel('prof', (r.data || {}).reading, 'en'); }))],
     ['Activities', 'activity', [].concat(bcols('Activity', function (r) { return r.title; }), bcols('School / organization', function (r) { return r.organization; }), dcol('Type', 'kind'), dcol('Role', 'role'),
       ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }), ocol('Current', yes), ncol('Hours', 'hours'))],
     ['Publications', 'publication', [].concat(bcols('Title', function (r) { return r.title; }), bcols('Publisher / journal', function (r) { return r.organization; }), dcol('Type', 'pubType'),
@@ -1548,18 +1882,19 @@
     var ok2 = function (x) { return withPrivate || x.privacy === 'public'; }, pname = function (p) { return nm(p, 'en') || nm(p, 'th') || p.preferredName || ''; };
     var skipped = 0, sheets = [], profile = { name: 'Profile', headers: ['Person', 'Title', 'First name (EN)', 'Middle name (EN)', 'Last name (EN)', 'First name (TH)', 'Middle name (TH)', 'Last name (TH)', 'Preferred name', 'Gender',
       'Date of birth', 'Place of birth', 'Nationality', 'National ID / passport', 'Notes',
-      'Current job (EN)', 'Current job (TH)', 'Workplace (EN)', 'Workplace (TH)', 'Working since', 'Responsibilities (EN)', 'Responsibilities (TH)', 'School (EN)', 'School (TH)', 'Grade (EN)', 'Grade (TH)', 'Specialization (EN)', 'Specialization (TH)'], rows: [] };
+      'Current job (EN)', 'Current job (TH)', 'Workplace (EN)', 'Workplace (TH)', 'Working since', 'Responsibilities (EN)', 'Responsibilities (TH)', 'School (EN)', 'School (TH)', 'Grade (EN)', 'Grade (TH)', 'Specialization (EN)', 'Specialization (TH)', 'Title (TH)'], rows: [] };
     var contacts = { name: 'Contacts', headers: ['Person', 'Type', 'Value / address line', 'District', 'Province', 'Postal code', 'Country', 'Preferred'], rows: [] };
     var docsSheet = { name: 'Documents', headers: ['Person', 'File name', 'Category', 'Document date', 'Expiry date', 'Source', 'Description', 'Tags', 'File type', 'Size (bytes)', 'Linked records', 'Notes'], rows: [] };
     var typeSheets = XL_TYPES.map(function (x) {
       var cols = x[2].concat([['Description (EN)', function (r) { return biv(r.description).en || ''; }], ['Description (TH)', function (r) { return biv(r.description).th || ''; }],
         ['Tags', function (r) { return (r.tags || []).join(', '); }], ['Documents', function (r, ctx) { return (ctx.docNames[r.id] || []).join('; '); }]]);
+      if ({ education: 1, experience: 1, training: 1, project: 1, activity: 1, membership: 1 }[x[1]]) cols.push(['Duration', function (r) { return periodText(r.startDate, r.current ? '' : r.endDate, r.current, 'en'); }]);
       return { name: x[0], type: x[1], cols: cols, headers: ['Person'].concat(cols.map(function (c) { return c[0]; })), rows: [] };
     });
     people.forEach(function (p) {
       var pf = withPrivate ? [] : (p.privateFields || []), hide = function (k, v) { return pf.indexOf(k) >= 0 ? '' : (v || ''); }, n = function (l, k) { var o = (p.names || {})[l]; return o && typeof o === 'object' ? o[k] || '' : ''; };
       profile.rows.push([pname(p), p.title || '', n('en', 'first'), n('en', 'middle'), n('en', 'last'), n('th', 'first'), n('th', 'middle'), n('th', 'last'), p.preferredName || '', p.gender || '',
-        hide('dateOfBirth', p.dateOfBirth), hide('placeOfBirth', p.placeOfBirth), p.nationality || '', hide('nationalId', p.nationalId), p.notes || ''].concat(xlCur(p)));
+        hide('dateOfBirth', p.dateOfBirth), hide('placeOfBirth', p.placeOfBirth), p.nationality || '', hide('nationalId', p.nationalId), p.notes || ''].concat(xlCur(p), [titleFor(p, 'th')]));
       var cAll = allContacts.filter(function (c) { return c.personId === p.id; }), cKept = cAll.filter(ok2); skipped += cAll.length - cKept.length;
       cKept.sort(function (a, b) { return CONTACT_KINDS.indexOf(a.kind) - CONTACT_KINDS.indexOf(b.kind); }).forEach(function (c) {
         var a = c.data || {}, addr = isAddr(c.kind);
@@ -1615,7 +1950,7 @@
     }).join('') : '<p class="sub">' + esc(t('bkNoPeople')) + '</p>';
     var sn = await snap.get();
     q('snapBox').innerHTML = sn ? '<p>' + esc(fmtDate(sn.createdAt.slice(0, 10)) + ' · ' + fmtSize(sn.size)) + '</p><button class="btn ghost sm" data-action="snap-load">' + esc(t('snapLoad')) +
-      '</button> <button class="btn ghost sm" data-action="snap-save">' + esc(t('snapSave')) + '</button>' : '<p class="sub" style="margin:0">' + esc(t('snapNone')) + '</p>';
+      '</button> <button class="btn ghost sm" data-action="snap-save">' + esc(t('snapSave')) + '</button> <button class="btn ghost sm" data-action="snap-delete">' + esc(t('snapDelete')) + '</button>' : '<p class="sub" style="margin:0">' + esc(t('snapNone')) + '</p>';
   }
   async function doMakeBackup(btn) {
     var out = q('bkOut'), ids = null;
@@ -1642,7 +1977,12 @@
     var pb = bkState.pending;
     if (!pb) return;
     var ok = await saveFile(pb.b.blob, pb.b.name);
-    if (ok) { if (pb.counts) await updateWorkspace({ lastBackupAt: nowIso() }); var m = q('bkSaved'); if (m) m.textContent = t('bkSaved'); }
+    if (ok) {
+      if (pb.counts) await updateWorkspace({ lastBackupAt: nowIso() });
+      var m = q('bkSaved'); if (m) m.textContent = pb.counts && document.querySelector('.qbOut') ? t('bkQuickDone') : t('bkSaved');
+      Array.prototype.forEach.call(document.querySelectorAll('.lastBkPill'), function (x) { x.textContent = fmtDate(nowIso().slice(0, 10)); x.className = 'pill ok lastBkPill'; });
+      storageCheck();
+    }
   }
   async function loadBackupFile(file) {
     var out = q('rsOut'); bkState.file = file; bkState.loaded = null;
@@ -1841,6 +2181,13 @@
     return { active: p, list: list, ws: ws };
   }
 
+  function a2hsCard() {
+    var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), hid = false;
+    try { hid = localStorage.getItem('pv_a2hs_hide') === '1'; } catch (e) { /* ignore */ }
+    if (!ios || standalone || hid) return '';
+    return '<div class="card"><h2>' + esc(t('a2hsTitle')) + '</h2><p style="margin:0 0 10px">' + esc(t('a2hsBody')) + '</p><button class="btn ghost sm" data-action="a2hs-hide">' + esc(t('a2hsHide')) + '</button></div>';
+  }
   async function dashboardView() {
     var d = await activePerson(), p = d.active, card, ctx = {};
     if (p) ctx = await completenessCtx(p.id);
@@ -1853,7 +2200,7 @@
       card = '<label class="lbl" for="switchPerson">' + esc(t('person')) + '</label><select id="switchPerson" class="input">' + opts + '</select>' +
              '<p style="margin:12px 0 0"><a href="#people/' + esc(p.id) + '">' + esc(t('openProfile')) + '</a></p>';
     }
-    var last = d.ws.lastBackupAt ? '<span class="pill ok">' + esc(fmtDate(d.ws.lastBackupAt.slice(0, 10))) + '</span>' : '<span class="pill warn">' + esc(t('never')) + '</span>';
+    var last = d.ws.lastBackupAt ? '<span class="pill ok lastBkPill">' + esc(fmtDate(d.ws.lastBackupAt.slice(0, 10))) + '</span>' : '<span class="pill warn lastBkPill">' + esc(t('never')) + '</span>';
     var exp = await expiringDocs(), expCard = '';
     if (exp.length) {
       expCard = '<div class="card"><h2>' + esc(t('expTitle')) + '</h2>' + exp.map(function (x) {
@@ -1863,18 +2210,21 @@
     var bs = await backupStatus(), banner = '';
     if (bs.overdue) {
       banner = '<div class="card warnbox"><p style="margin:0 0 10px"><b>' + esc(!bs.last ? t('bkOverdueNever') : fillT(t('bkOverdueAge'), { d: bs.days })) + '</b>' +
-        (bs.last && bs.changes ? ' ' + esc(fillT(t('bkChanges'), { c: bs.changes })) : '') + '</p><a class="btn" href="#settings">' + esc(t('bkNow')) + '</a></div>';
+        (bs.last && bs.changes ? ' ' + esc(fillT(t('bkChanges'), { c: bs.changes })) : '') + '</p><button class="btn" data-action="quick-backup">' + esc(t('bkNow')) + '</button><div class="qbOut" aria-live="polite" style="margin-top:10px"></div></div>';
     }
     var qa = p ? [['addEducation', '#people/' + p.id + '/rec/education/new'], ['addAward', '#people/' + p.id + '/rec/award/new'], ['uploadDoc', '#documents'], ['genResume', '#resume']] : [];
     var others = qa.map(function (x) { return '<a class="btn ghost" href="' + esc(x[1]) + '">' + esc(t(x[0])) + '</a>'; }).join('');
     return head(t('welcome'), t('dashSub')) +
       '<div class="fld"><input id="homeQ" type="search" class="input" placeholder="' + esc(t('searchPh')) + '" aria-label="' + esc(t('search')) + '" autocomplete="off"></div>' +
-      banner + expCard +
+      banner + a2hsCard() + expCard +
       '<div class="card"><h2>' + esc(t('person')) + '</h2>' + card + '</div>' +
       '<div class="grid two">' +
         '<div class="card"><h2>' + esc(t('completeness')) + '</h2><div class="bar"><span style="width:' + pct + '%"></span></div><p class="sub" style="margin:8px 0 0">' + pct + '%</p></div>' +
-        '<div class="card"><h2>' + esc(t('lastBackup')) + '</h2>' + last + '<p class="sub" style="margin:8px 0 0">' + esc(t('backupNote')) + '</p></div>' +
-      '</div>' +
+        '</div>' +
+      '<div class="card"><h2>' + esc(t('lastBackup')) + '</h2>' + last + '<p class="sub" style="margin:8px 0 10px">' + esc(bs.last && bs.changes ? fillT(t('bkChanges'), { c: bs.changes }) : t('backupNote')) + '</p>' +
+        '<button class="btn" data-action="quick-backup">' + esc(t('bkNow')) + '</button>' +
+        '<details style="margin-top:10px"><summary>' + esc(t('bkQuickPass')) + '</summary><div class="fld" style="margin-top:8px"><input id="qbPass" type="password" class="input" autocomplete="new-password" placeholder="' + esc(t('bkQuickPassPh')) + '"></div></details>' +
+        '<div class="qbOut" aria-live="polite" style="margin-top:10px"></div></div>' +
       '<div class="card"><h2>' + esc(t('quick')) + '</h2><div class="actions"><a class="btn ghost" href="#people/new">' + esc(t('addPerson')) + '</a>' + others + '</div></div>';
   }
 
@@ -1916,14 +2266,14 @@
   var TAGS = { n: 'tags', k: 'tags', l: 'fTags' }, DESC = { n: 'description', k: 'bita', l: 'fDesc' };
   var TYPE_DEFS = {
     education: { icon: '🎓', label: 'tEducation', one: 'sEducation', fields: [
-      { n: 'title', k: 'bi', l: 'fQualification' }, { n: 'organization', k: 'bi', l: 'fInstitution' },
+      { n: 'title', k: 'bi', l: 'fQualification', p: 'degree' }, { n: 'organization', k: 'bi', l: 'fInstitution' },
       { n: 'data.field', k: 'text', l: 'fMajor' }, { n: 'data.country', k: 'text', l: 'fCountry' },
-      { n: 'startDate', k: 'month', l: 'fStart' }, { n: 'endDate', k: 'month', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
-      { n: 'data.gpa', k: 'text', l: 'fGpa' }, { n: 'data.honors', k: 'text', l: 'fHonors' }, DESC, TAGS ] },
+      { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
+      { n: 'data.gpa', k: 'text', l: 'fGpa' }, { n: 'data.honors', k: 'pick', l: 'fHonors', o: 'honors' }, DESC, TAGS ] },
     experience: { icon: '💼', label: 'tExperience', one: 'sExperience', fields: [
       { n: 'title', k: 'bi', l: 'fPosition' }, { n: 'organization', k: 'bi', l: 'fOrg' },
       { n: 'data.kind', k: 'select', l: 'fType', o: 'kind' }, { n: 'data.location', k: 'text', l: 'fLocation' },
-      { n: 'startDate', k: 'month', l: 'fStart' }, { n: 'endDate', k: 'month', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
+      { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
       { n: 'data.teamSize', k: 'text', l: 'fTeamSize' }, { n: 'data.budget', k: 'text', l: 'fBudget' },
       { n: 'data.responsibilities', k: 'area', l: 'fResp' }, { n: 'data.achievements', k: 'area', l: 'fAchv' }, DESC, TAGS ] },
     training: { icon: '📚', label: 'tTraining', one: 'sTraining', fields: [
@@ -1941,18 +2291,19 @@
     project: { icon: '🔬', label: 'tProject', one: 'sProject', fields: [
       { n: 'title', k: 'bi', l: 'fProject' }, { n: 'organization', k: 'bi', l: 'fOrg' }, { n: 'data.role', k: 'text', l: 'fRole' },
       { n: 'data.teamSize', k: 'text', l: 'fTeamSize' }, { n: 'data.budget', k: 'text', l: 'fBudget' },
-      { n: 'startDate', k: 'month', l: 'fStart' }, { n: 'endDate', k: 'month', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
+      { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
       { n: 'data.objective', k: 'area', l: 'fObjective' }, { n: 'data.skillsUsed', k: 'text', l: 'fSkillsUsed' },
       { n: 'data.outcome', k: 'area', l: 'fOutcome' }, { n: 'data.links', k: 'text', l: 'fLinks' }, DESC, TAGS ] }
   };
   TYPE_DEFS.language = { icon: '🗣️', label: 'tLanguage', one: 'sLanguage', fields: [
-      { n: 'title', k: 'bi', l: 'fLanguage' }, { n: 'data.level', k: 'combo', l: 'fOverall', o: 'llevel' },
-      { n: 'data.speaking', k: 'combo', l: 'fSpeaking', o: 'llevel' }, { n: 'data.writing', k: 'combo', l: 'fWriting', o: 'llevel' },
+      { n: 'title', k: 'bi', l: 'fLanguage', p: 'lang' }, { n: 'data.level', k: 'pick', l: 'fOverall', o: 'prof' },
+      { n: 'data.speaking', k: 'pick', l: 'fSpeaking', o: 'prof' }, { n: 'data.writing', k: 'pick', l: 'fWriting', o: 'prof' },
+      { n: 'data.listening', k: 'pick', l: 'fListening', o: 'prof' }, { n: 'data.reading', k: 'pick', l: 'fReading', o: 'prof' },
       { n: 'data.test', k: 'text', l: 'fLangTest' }, TAGS ] };
   TYPE_DEFS.activity = { icon: '🎯', label: 'tActivity', one: 'sActivity', fields: [
       { n: 'title', k: 'bi', l: 'fActivity' }, { n: 'organization', k: 'bi', l: 'fActOrg' },
       { n: 'data.kind', k: 'select', l: 'fType', o: 'akind' }, { n: 'data.role', k: 'text', l: 'fRole' },
-      { n: 'startDate', k: 'month', l: 'fStart' }, { n: 'endDate', k: 'month', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
+      { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
       { n: 'data.hours', k: 'num', l: 'fHours' }, DESC, TAGS ] };
   TYPE_DEFS.publication = { icon: '📖', label: 'tPublication', one: 'sPublication', fields: [
       { n: 'title', k: 'bi', l: 'fPubTitle' }, { n: 'organization', k: 'bi', l: 'fPublisher' },
@@ -1965,13 +2316,17 @@
       { n: 'data.talkLang', k: 'text', l: 'fTalkLang' }, { n: 'data.links', k: 'text', l: 'fLinks' }, DESC, TAGS ] };
   TYPE_DEFS.membership = { icon: '🤝', label: 'tMembership', one: 'sMembership', fields: [
       { n: 'title', k: 'bi', l: 'fMemberRole' }, { n: 'organization', k: 'bi', l: 'fMemberOrg' },
-      { n: 'startDate', k: 'month', l: 'fStart' }, { n: 'endDate', k: 'month', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' }, DESC, TAGS ] };
+      { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' }, DESC, TAGS ] };
   TYPE_DEFS.reference = { icon: '✉️', label: 'tReference', one: 'sReference', fields: [
       { n: 'title', k: 'bi', l: 'fRefName' }, { n: 'organization', k: 'bi', l: 'fOrg' },
       { n: 'data.position', k: 'text', l: 'fRefPos' }, { n: 'data.relationship', k: 'text', l: 'fRelation' },
       { n: 'data.email', k: 'text', l: 'fRefEmail' }, { n: 'data.phone', k: 'text', l: 'fRefPhone' },
       { n: 'data.consent', k: 'bool', l: 'fConsent' }, TAGS ] };
   var SINGLE_DATE = { award: 1, talk: 1, publication: 1 };
+  function recRangeP(r) {
+    var a = recRange(r); if (SINGLE_DATE[r.type] || r.type === 'reference') return a;
+    var d = periodText(r.startDate, r.current ? '' : r.endDate, r.current, lang); return d ? (a ? a + ' · ' : '') + d : a;
+  }
 
   function bi(o) { if (!o) return ''; if (typeof o === 'string') return o; return o[lang] || o[lang === 'th' ? 'en' : 'th'] || ''; }
   function getPath(o, path) { return path.split('.').reduce(function (v, k) { return v == null ? undefined : v[k]; }, o); }
@@ -1988,7 +2343,7 @@
   }
   function recField(f, r) {
     var id = 'r_' + f.n.replace('.', '_'), v = getPath(r || {}, f.n), lab = t(f.l);
-    if (f.k === 'bi') { v = v || {}; return '<div class="full"><div class="grid two">' + fld(id + '_en', lab + ' (EN)', v.en) + fld(id + '_th', lab + ' (TH)', v.th) + '</div></div>'; }
+    if (f.k === 'bi') { v = v || {}; return '<div class="full">' + (f.p ? fillSelect(f.p, id + '_en', id + '_th') : '') + '<div class="grid two">' + fld(id + '_en', lab + ' (EN)', v.en) + fld(id + '_th', lab + ' (TH)', v.th) + '</div></div>'; }
     if (f.k === 'bita') { v = v || {}; return '<div class="full"><div class="grid two">' + ta(id + '_en', lab + ' (EN)', v.en) + ta(id + '_th', lab + ' (TH)', v.th) + '</div></div>'; }
     if (f.k === 'area') return '<div class="full">' + ta(id, lab, v) + '</div>';
     if (f.k === 'bool') return '<div class="fld"><label class="chk"><input type="checkbox" id="' + id + '"' + (v ? ' checked' : '') + '> ' + esc(lab) + '</label></div>';
@@ -2000,14 +2355,26 @@
     if (f.k === 'combo') {
       return fld(id, lab, v, 'list="dl_' + id + '"') + '<datalist id="dl_' + id + '">' + COMBO[f.o].map(function (o) { return '<option value="' + o + '">'; }).join('') + '</datalist>';
     }
+    if (f.k === 'mdate') return '<div class="fld"><label class="lbl" for="' + id + '">' + esc(lab) + '</label>' + dateInput(id, v, f.n === 'endDate' && r && r.current ? 'disabled' : '') + '</div>';
+    if (f.k === 'pick') return pickField(id, lab, v, f.o);
     if (f.k === 'month' || f.k === 'date') return fld(id, lab, v, 'type="' + f.k + '"' + (f.n === 'endDate' && r && r.current ? ' disabled' : ''));
     if (f.k === 'num') return fld(id, lab, v, 'inputmode="decimal"');
     return fld(id, lab, v);
   }
+  function recFieldsHtml(def, r) {
+    var parts = def.fields.map(function (f) { return recField(f, r); }), at = -1;
+    def.fields.forEach(function (f, i) { if (f.n === 'current') at = i; });
+    if (at < 0) def.fields.forEach(function (f, i) { if (f.n === 'endDate') at = i; });
+    if (at >= 0) {
+      var pl = r ? periodLine(r.startDate, r.current ? '' : r.endDate, r.current) : '', pc = r ? periodCalc(r.startDate, r.current ? '' : r.endDate, r.current) : null;
+      parts[at] += '<div class="full"><div class="period' + (pc && pc.bad ? ' bad' : '') + '" id="r_period" aria-live="polite">' + esc(pl) + '</div></div>';
+    }
+    return parts.join('');
+  }
   function recordForm(p, type, r) {
     var def = TYPE_DEFS[type];
     return head((r ? t('edit') : t('addNew')) + ': ' + t(def.one), t('privHint')) +
-      '<div class="card"><div class="grid two">' + def.fields.map(function (f) { return recField(f, r); }).join('') + '</div>' +
+      '<div class="card"><div class="grid two">' + recFieldsHtml(def, r) + '</div>' +
       '<label class="chk"><input type="checkbox" id="r_priv"' + (r && r.privacy !== 'public' ? ' checked' : '') + '> ' + esc(t('privLbl')) + '</label></div>' +
       '<div class="card"><h2>' + esc(t('stageTitle')) + '</h2><p class="sub">' + esc(t('stageHint')) + '</p>' +
         '<input type="file" id="stageInput" class="vh" multiple accept="' + ACCEPT + '" tabindex="-1"><button class="btn ghost" data-action="pick-stage">+ ' + esc(t('stageAdd')) + '</button>' +
@@ -2022,6 +2389,8 @@
       var id = 'r_' + f.n.replace('.', '_'), v;
       if (f.k === 'bi' || f.k === 'bita') v = { en: val(id + '_en'), th: val(id + '_th') };
       else if (f.k === 'bool') v = on(id);
+      else if (f.k === 'pick') v = pickVal(id);
+      else if (f.k === 'mdate') v = dateVal(id);
       else if (f.k === 'tags') v = val(id).split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       else v = val(id);
       setPath(rec, f.n, v);
@@ -2096,8 +2465,8 @@
       return (b.startDate || '').localeCompare(a.startDate || '');
     });
     var cards = list.map(function (r) {
-      var sub2 = [bi(r.organization), recRange(r)].filter(Boolean).join(' · ');
-      if (type === 'language') sub2 = [r.data && r.data.level, r.data && r.data.test].filter(Boolean).join(' · ');
+      var sub2 = [bi(r.organization), recRangeP(r)].filter(Boolean).join(' · ');
+      if (type === 'language') sub2 = [pickLabel('prof', r.data && r.data.level), r.data && r.data.test].filter(Boolean).join(' · ');
       if (type === 'reference') sub2 = [r.data && r.data.position, bi(r.organization), r.data && r.data.consent ? '✓' : ''].filter(Boolean).join(' · ');
       if (type === 'skill') sub2 = [r.data && r.data.category ? t('x_' + r.data.category) : '', r.data && r.data.level].filter(Boolean).join(' · ');
       return '<div class="card"><div class="row" style="border:0;padding:0"><span><b>' + esc(bi(r.title)) + '</b>' + (r.privacy !== 'public' ? ' <span class="pill">' + esc(t('privLbl')) + '</span>' : '') +
@@ -2159,6 +2528,7 @@
     for (var i = 0; i < files.length; i++) {
       try {
         var v = await validateUpload(files[i]);
+        await ensureSpace(files[i].size);
         var blobId = await storage.local.put(files[i].slice(0, files[i].size, v.mime));
         await repo.create('documents', { personId: personId, fileName: v.name, mimeType: v.mime, size: files[i].size, category: category || 'other',
                                          date: nowIso().slice(0, 10), blobId: blobId, tags: [], description: '', source: '', notes: '', expiryDate: '' });
@@ -2346,6 +2716,7 @@
     if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type)) throw new Error(t('photoBad'));
     if (file.size > 15 * 1048576) throw new Error(t('photoBig'));
     var img = await processImage(file);
+    await ensureSpace(img.blob.size);
     var blobId = await storage.local.put(img.blob);
     var has = (await repo.list('photos', { personId: personId })).some(function (x) { return x.active; });
     return repo.create('photos', { personId: personId, blobId: blobId, label: 'current', date: nowIso().slice(0, 10),
@@ -2448,7 +2819,7 @@
     }
     return '<div class="card"><h2>' + esc(t('curTitle')) + '</h2><p class="sub">' + esc(t('curHint')) + '</p>' +
       '<p><b>' + esc(t('curWorkH')) + '</b></p><div class="grid two">' + two('job', 'curJob') + two('org', 'curOrg') +
-      '<div class="fld"><label class="lbl" for="f_cur_since">' + esc(t('curSince')) + '</label><input class="input" type="month" id="f_cur_since" value="' + esc(c.since || '') + '"></div></div>' +
+      '<div class="fld"><label class="lbl" for="f_cur_since">' + esc(t('curSince')) + '</label>' + dateInput('f_cur_since', c.since || '') + '<div class="period" id="f_cur_period">' + esc(c.since ? periodLine(c.since, '', true) : '') + '</div></div></div>' +
       '<div class="grid two">' + two('duties', 'curDuties', true) + '</div>' +
       '<p style="margin-top:14px"><b>' + esc(t('curStudyH')) + '</b></p><div class="grid two">' + two('school', 'curSchool') + two('grade', 'curGrade') + two('major', 'curMajor') + '</div></div>';
   }
@@ -2465,7 +2836,8 @@
     return head(p ? t('editPerson') : t('newPerson'), t('privHint')) +
       nameCard('en', t('nameEn')) + nameCard('th', t('nameTh')) +
       '<div class="card"><h2>' + esc(t('about')) + '</h2><div class="grid two">' +
-        fld('f_pref', t('preferred'), p && p.preferredName) + fld('f_title', t('titleF'), p && p.title) +
+        fld('f_pref', t('preferred'), p && p.preferredName) + '<div class="full">' + fillSelect('title', 'f_title', 'f_title_th') + '<div class="grid two">' +
+          fld('f_title', t('titleF') + ' (EN)', p && titleFor(p, 'en')) + fld('f_title_th', t('titleF') + ' (TH)', p && titleFor(p, 'th')) + '</div></div>' +
         '<div class="fld"><label class="lbl" for="f_gender">' + esc(t('gender')) + '</label><select class="input" id="f_gender">' + gopts + '</select></div>' +
         '<div class="fld"><label class="lbl" for="f_dob">' + esc(t('dob')) + '</label><input class="input" type="date" id="f_dob" value="' + esc(p && p.dateOfBirth) + '">' + chk('pv_dob', priv.indexOf('dateOfBirth') >= 0) + '</div>' +
         '<div class="fld">' + fld('f_pob', t('pob'), p && p.placeOfBirth).replace('</div>', chk('pv_pob', priv.indexOf('placeOfBirth') >= 0) + '</div>') + '</div>' +
@@ -2483,10 +2855,10 @@
     var g = { female: 'gFemale', male: 'gMale', other: 'gOther', undisclosed: 'gUndisclosed' };
     var cu = p.current || {};
     var rows = [
-      ['preferred', p.preferredName, ''], ['titleF', p.title, ''], ['gender', p.gender && t(g[p.gender]), ''],
+      ['preferred', p.preferredName, ''], ['titleF', titleFor(p, lang), ''], ['gender', p.gender && t(g[p.gender]), ''],
       ['dob', p.dateOfBirth && fmtDate(p.dateOfBirth), 'dateOfBirth'], ['pob', p.placeOfBirth, 'placeOfBirth'],
       ['nationality', p.nationality, ''], ['nid', p.nationalId && ('••••' + p.nationalId.slice(-3)), 'nationalId'],
-      ['curJob', bi(cu.job), ''], ['curOrg', bi(cu.org), ''], ['curSchool', bi(cu.school), ''], ['curGrade', bi(cu.grade), ''], ['curMajor', bi(cu.major), ''], ['notes', p.notes === 'null' ? '' : p.notes, '']
+      ['curJob', bi(cu.job), ''], ['curOrg', bi(cu.org), ''], ['curSince', cu.since ? fmtDate(cu.since) + (periodText(cu.since, '', true, lang) ? ' · ' + periodText(cu.since, '', true, lang) : '') : '', ''], ['curSchool', bi(cu.school), ''], ['curGrade', bi(cu.grade), ''], ['curMajor', bi(cu.major), ''], ['notes', p.notes === 'null' ? '' : p.notes, '']
     ].filter(function (r) { return r[1]; }).map(function (r) {
       return '<div class="row"><span class="sub" style="margin:0">' + esc(t(r[0])) + '</span><span>' + esc(r[1]) +
              (r[2] && pf.indexOf(r[2]) >= 0 ? ' <span class="pill">' + esc(t('privLbl')) + '</span>' : '') + '</span></div>';
@@ -2507,7 +2879,7 @@
   function val(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
   function on(id) { var el = document.getElementById(id); return !!(el && el.checked); }
   function collectCurrent() {
-    var o = { since: val('f_cur_since') };
+    var o = { since: dateVal('f_cur_since') };
     CUR_FIELDS.forEach(function (k) { o[k] = { en: val('f_cur_' + k + '_en'), th: val('f_cur_' + k + '_th') }; });
     return o;
   }
@@ -2517,7 +2889,7 @@
     if (on('pv_pob')) priv.push('placeOfBirth');
     if (on('pv_nid')) priv.push('nationalId');
     function n(l) { return { first: val('f_' + l + '_first'), middle: val('f_' + l + '_middle'), last: val('f_' + l + '_last') }; }
-    return { names: { en: n('en'), th: n('th') }, preferredName: val('f_pref'), title: val('f_title'), gender: val('f_gender'),
+    return { names: { en: n('en'), th: n('th') }, preferredName: val('f_pref'), title: val('f_title'), titleTh: val('f_title_th'), gender: val('f_gender'),
              dateOfBirth: val('f_dob'), placeOfBirth: val('f_pob'), nationality: val('f_nat'), nationalId: val('f_nid'),
              privateFields: priv, notes: val('f_notes'), status: 'active', current: collectCurrent() };
   }
@@ -2565,6 +2937,7 @@
       '<div class="card"><h2>' + esc(t('storage')) + '</h2>' +
         '<div class="row"><span>' + esc(t('persistent')) + '</span><span id="persistState" class="pill">…</span></div>' +
         '<div class="row"><span>' + esc(t('used')) + '</span><span id="usedState">…</span></div>' +
+        '<div id="storeMeter"></div><div id="storeBig" style="margin-top:12px"></div>' +
         '<p id="persistMsg" class="sub" style="margin:8px 0"></p>' +
         '<button class="btn ghost" id="persistBtn">' + esc(t('requestPersist')) + '</button></div>' +
       '<div class="card"><h2>' + esc(t('installTitle')) + '</h2>' + install + '</div>' +
@@ -2591,6 +2964,9 @@
       '<div class="card"><h2>' + esc(t('restoreTitle')) + '</h2>' +
         '<input type="file" id="rsInput" class="vh" tabindex="-1"><button class="btn ghost" data-action="pick-restore">' + esc(t('rsPick')) + '</button>' +
         '<div id="rsOut" aria-live="polite" style="margin-top:10px"></div></div>' +
+      '<div class="card"><h2>' + esc(t('chkTitle')) + '</h2><p class="sub">' + esc(t('chkNote')) + '</p>' +
+        '<input type="file" id="ckInput" class="vh" tabindex="-1"><button class="btn ghost" data-action="pick-check">' + esc(t('chkPick')) + '</button>' +
+        '<div id="ckOut" aria-live="polite" style="margin-top:10px"></div></div>' +
       '<div class="card"><h2>' + esc(t('snapTitle')) + '</h2><div id="snapBox"></div></div>' +
       '<p class="sub">' + esc(t('version')) + ': ' + esc(APP_VERSION) + '</p>';
   }
@@ -2608,6 +2984,18 @@
         us.textContent = (e.usage / 1048576).toFixed(1) + ' MB' + (e.quota ? ' / ' + Math.round(e.quota / 1048576) + ' MB' : '');
       });
     } else { us.textContent = t('unknown'); }
+    var mt = document.getElementById('storeMeter');
+    if (mt) storageStatus().then(function (st) {
+      mt.innerHTML = st ? '<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + st.pct + '"><i class="' + (st.pct >= 95 ? 'bad' : st.pct >= 80 ? 'warn' : '') + '" style="width:' + Math.min(100, st.pct) + '%"></i></div>' +
+        '<p class="sub" style="margin:6px 0">' + esc(t('storPct').replace('{p}', st.pct).replace('{free}', fmtMB(Math.max(0, st.free)))) + '</p>' : '';
+    });
+    var bg = document.getElementById('storeBig');
+    if (bg) Promise.all([repo.list('documents'), snap.get()]).then(function (r) {
+      var docs = r[0].slice().sort(function (a, b) { return (b.size || 0) - (a.size || 0); }).slice(0, 5), sn = r[1], h = '';
+      if (sn) h += '<div class="row"><span>' + esc(t('snapTitle')) + '</span><span>' + esc(fmtSize(sn.size)) + '</span></div>';
+      docs.forEach(function (d) { h += '<div class="row"><span>' + esc(d.fileName) + '</span><span>' + esc(fmtSize(d.size || 0)) + '</span></div>'; });
+      bg.innerHTML = h ? '<p class="sub" style="margin:0 0 4px"><b>' + esc(t('storLargest')) + '</b></p>' + h + '<p class="sub"><a href="#documents">' + esc(t('storManage')) + '</a></p>' : '';
+    });
   }
 
   // ---------- Rendering ----------
@@ -2635,6 +3023,7 @@
       if (route === 'search') runSearch();
       if (route === 'resume') { if (parseHash()[1] === 'snap') fitPaper(); else initResume(); }
       if (route === 'settings') { refreshStorageInfo(); refreshDbInfo(); refreshDeletedList(); refreshBackupUi(); }
+      storageCheck();
     }).catch(function (err) {
       if (token === renderToken) view.innerHTML = '<div class="card"><p class="msg">' + esc(err && err.message || err) + '</p></div>';
     });
@@ -2642,6 +3031,10 @@
 
   // ---------- Events ----------
   window.addEventListener('hashchange', render);
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-action="store-dismiss"]');
+    if (b) { storeNote.dismissed[b.getAttribute('data-lvl')] = true; paintStoreBanner(null); }
+  });
   window.addEventListener('resize', function () { fitPaper(); });
   document.addEventListener('keydown', function (e) { if (e.target.id === 'homeQ' && e.key === 'Enter' && e.target.value.trim()) location.hash = '#search/' + encodeURIComponent(e.target.value.trim()); });
   document.addEventListener('toggle', function (e) { if (e.target.tagName === 'DETAILS' && e.target.getAttribute('data-key')) rb.open[e.target.getAttribute('data-key')] = e.target.open; }, true);
@@ -2649,6 +3042,8 @@
     if (e.target.id === 'srQ') { runSearch(); return; }
     if (e.target.classList && e.target.classList.contains('stageName')) { var si = recStage[parseInt(e.target.getAttribute('data-i'), 10)]; if (si) si.name = e.target.value; return; }
     if (rbHandle(e.target, 'input')) return;
+    if (e.target.id === 'r_startDate' || e.target.id === 'r_endDate') { updatePeriodForm(); return; }
+    if (e.target.id === 'f_cur_since') { updatePeriodSince(); return; }
     if (e.target.id !== 'docQ') return;
     var q = e.target.value.trim().toLowerCase();
     Array.prototype.forEach.call(document.querySelectorAll('[data-q]'), function (el) { el.hidden = !!q && el.getAttribute('data-q').indexOf(q) < 0; });
@@ -2664,9 +3059,14 @@
       return;
     }
     if (el.id === 'switchPerson') updateWorkspace({ activePersonId: el.value }).then(render);
-    if (el.id === 'r_current') { var ed = document.getElementById('r_endDate'); if (ed) ed.disabled = el.checked; }
+    if (el.id === 'r_current') { var ed = document.getElementById('r_endDate'); if (ed) ed.disabled = el.checked; updatePeriodForm(); }
+    if (el.id === 'r_startDate' || el.id === 'r_endDate') updatePeriodForm();
+    if (el.id === 'f_cur_since') updatePeriodSince();
+    if (el.classList && el.classList.contains('fillSel')) { fillApply(el); }
+    if (el.classList && el.classList.contains('pickSel')) { var po = document.getElementById(el.id + '_o'); if (po) { po.hidden = el.value !== '__other'; if (!po.hidden) po.focus(); } }
     if (el.id === 'c_kind') { var ad = isAddr(el.value); document.getElementById('addrBox').hidden = !ad; document.getElementById('valBox').hidden = ad; }
     if (el.classList && el.classList.contains('photo-label')) repo.update('photos', el.getAttribute('data-id'), { label: el.value });
+    if (el.id === 'ckInput') { if (el.files && el.files[0]) checkBackupFile(el.files[0], ''); el.value = ''; return; }
     if (el.id === 'rsInput') { if (el.files && el.files[0]) loadBackupFile(el.files[0]); el.value = ''; }
     if (el.id === 'bkScope') q('bkPeople').hidden = el.value !== 'selected';
     if (el.id === 'rsMode') {
@@ -2719,11 +3119,16 @@
       if (a === 'pick-stage') { q('stageInput').click(); return; }
       if (a === 'stage-rm') { recStage.splice(parseInt(act.getAttribute('data-i'), 10), 1); renderStage(); return; }
       if (a === 'make-backup') { doMakeBackup(act); return; }
+      if (a === 'quick-backup') { quickBackup(act); return; }
+      if (a === 'pick-check') { q('ckInput').click(); return; }
+      if (a === 'check-go') { var cp = q('ckPass'); checkBackupFile(ckFile, cp ? cp.value : ''); return; }
+      if (a === 'a2hs-hide') { try { localStorage.setItem('pv_a2hs_hide', '1'); } catch (x) { /* ignore */ } act.closest('.card').remove(); return; }
       if (a === 'save-backup') { doSaveBackup(); return; }
       if (a === 'pick-restore') { q('rsInput').click(); return; }
       if (a === 'read-backup') { doReadBackup(); return; }
       if (a === 'do-restore') { doRestore(act); return; }
       if (a === 'snap-load') { snap.get().then(function (sn) { if (sn) { bkState.file = sn.blob; return readBackup(sn.blob, '').then(function (bk) { bkState.loaded = bk; return showRestorePreview(); }); } }).catch(function (e) { q('rsOut').innerHTML = warnP(errMsg(e)); }); return; }
+      if (a === 'snap-delete') { snap.del().then(function () { refreshBackupUi(); refreshStorageInfo(); storageCheck(); }); return; }
       if (a === 'snap-save') { snap.get().then(function (sn) { if (sn) saveFile(sn.blob, sn.name); }); return; }
       if (a === 'restore-item') { repo.restore(act.getAttribute('data-store'), id).then(function () { refreshDeletedList(); refreshDbInfo(); }); return; }
       if (a === 'pick-doc') { document.getElementById('docInput').click(); return; }
@@ -2782,6 +3187,7 @@
     }
   });
 
+  requestPersist();
   render();
 })();
 </script>
