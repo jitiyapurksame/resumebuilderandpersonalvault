@@ -260,7 +260,7 @@
       rbSave: 'Save preset', rbSaved: 'Saved.', rbDeletePreset: 'Delete preset', rbDocType: 'Document type', dtFull: 'Full CV', dtShort: 'Short resume', dtStudent: 'Student profile',
       rbLang: 'Document language', rbPhoto: 'Photo', rbNoPhoto: 'No photo', rbFilters: 'Filters', rbTags: 'Only items with these tags', rbFrom: 'Only items from this year on',
       rbHidePrivate: 'Leave out items marked Private', rbSections: 'Sections', rbMax: 'Show at most', rbAll: 'All', rbItems: 'Items', rbOf: '{a} of {b}', rbUp: 'Move up', rbDown: 'Move down',
-      rbTitleF: 'Section title', rbContact: 'Contact details to show', rbPersonal: 'Personal details to show', rbSumEn: 'Summary (English)', rbSumTh: 'Summary (Thai)',
+      rbTitleF: 'Section title', rbContact: 'Contact details to show', rbPersonal: 'Personal details to show', rbGov: 'Government-style layout (numbered sections)', govPersonal: 'Personal information', age: 'Age', otherName: 'Name in Thai', rbSumEn: 'Summary (English)', rbSumTh: 'Summary (Thai)',
       rbFit1: 'Fits on 1 page', rbFitN: 'About {n} pages', rbPreview: 'Preview', rbPdf: 'Download PDF', rbDocx: 'Download Word', rbPrint: 'Print',
       rbPrintHint: 'iPhone/iPad: in the print screen pinch OUT on the preview, then Share and Save to Files. A copy is kept under Saved documents.',
       rbHistory: 'Saved documents', rbOpen: 'Open', rbNoHist: 'Nothing saved yet.', rbEditTab: 'Edit', rbPrevTab: 'Preview', secSummary: 'Summary', hrsWord: 'hrs',
@@ -397,7 +397,7 @@
       rbSave: 'บันทึกค่านี้', rbSaved: 'บันทึกแล้ว', rbDeletePreset: 'ลบค่าที่บันทึก', rbDocType: 'ประเภทเอกสาร', dtFull: 'ประวัติฉบับเต็ม (CV)', dtShort: 'เรซูเม่ฉบับสั้น', dtStudent: 'ประวัตินักเรียน',
       rbLang: 'ภาษาของเอกสาร', rbPhoto: 'รูปภาพ', rbNoPhoto: 'ไม่ใช้รูปภาพ', rbFilters: 'ตัวกรอง', rbTags: 'เฉพาะรายการที่มีแท็กเหล่านี้', rbFrom: 'เฉพาะรายการตั้งแต่ปีนี้เป็นต้นไป',
       rbHidePrivate: 'ไม่ใส่รายการที่ตั้งเป็นส่วนตัว', rbSections: 'ส่วนต่าง ๆ', rbMax: 'แสดงไม่เกิน', rbAll: 'ทั้งหมด', rbItems: 'รายการ', rbOf: '{a} จาก {b}', rbUp: 'เลื่อนขึ้น', rbDown: 'เลื่อนลง',
-      rbTitleF: 'ชื่อหัวข้อ', rbContact: 'ข้อมูลติดต่อที่จะแสดง', rbPersonal: 'ข้อมูลส่วนตัวที่จะแสดง', rbSumEn: 'สรุปสั้น ๆ (ภาษาอังกฤษ)', rbSumTh: 'สรุปสั้น ๆ (ภาษาไทย)',
+      rbTitleF: 'ชื่อหัวข้อ', rbContact: 'ข้อมูลติดต่อที่จะแสดง', rbPersonal: 'ข้อมูลส่วนตัวที่จะแสดง', rbGov: 'รูปแบบราชการ (หัวข้อมีเลขลำดับ)', govPersonal: 'ข้อมูลส่วนบุคคล', age: 'อายุ', otherName: 'ชื่อภาษาอังกฤษ', rbSumEn: 'สรุปสั้น ๆ (ภาษาอังกฤษ)', rbSumTh: 'สรุปสั้น ๆ (ภาษาไทย)',
       rbFit1: 'พอดี 1 หน้า', rbFitN: 'ประมาณ {n} หน้า', rbPreview: 'ตัวอย่าง', rbPdf: 'ดาวน์โหลด PDF', rbDocx: 'ดาวน์โหลด Word', rbPrint: 'พิมพ์',
       rbPrintHint: 'iPhone/iPad: ในหน้าพิมพ์ ให้ใช้สองนิ้วถ่างออกที่ตัวอย่าง แล้วแตะแชร์และบันทึกลงไฟล์ ระบบจะเก็บสำเนาไว้ใน "เอกสารที่บันทึก"',
       rbHistory: 'เอกสารที่บันทึก', rbOpen: 'เปิด', rbNoHist: 'ยังไม่มีเอกสารที่บันทึก', rbEditTab: 'แก้ไข', rbPrevTab: 'ตัวอย่าง', secSummary: 'สรุป', hrsWord: 'ชม.',
@@ -484,7 +484,7 @@
       contactReq: 'กรุณากรอกรายละเอียดการติดต่อ', tapDelete: 'แตะอีกครั้งเพื่อลบ'
     }
   };
-  var APP_VERSION = '1.11 (minimal icons, gingham backgrounds, B.E. years)';
+  var APP_VERSION = '1.12 (minimal icons, gingham backgrounds, B.E. years)';
   var ICO = {edu: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>', work: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg>', book: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H7a2 2 0 010-4h12M5 18V4"/></svg>', award: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v6M8 20h8"/></svg>', skill: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 015-4l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></svg>', project: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8"/></svg>', lang: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>', activity: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>', pub: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg>', talk: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>', member: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>', mail: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>', folder: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>', file: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg>', image: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l6-6 4 4 2-2 5 5"/></svg>', person: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></svg>', phone: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 13 3 5c0-1 1-2 2-2z"/></svg>'};
 
   Object.assign(I18N.en, {
@@ -1843,17 +1843,22 @@
     if (d.personal.pob && p.placeOfBirth) pd.push(tt('pob', L) + ': ' + p.placeOfBirth);
     if (d.personal.nationality && p.nationality) pd.push(tt('nationality', L) + ': ' + p.nationality);
     if (d.personal.nid && p.nationalId) pd.push(tt('nid', L) + ': ' + p.nationalId);
+    if (d.personal.gender && p.gender) pd.push(tt('gender', L) + ': ' + tt({ female: 'gFemale', male: 'gMale', other: 'gOther', undisclosed: 'gUndisclosed' }[p.gender], L));
+    if (d.personal.age && p.dateOfBirth) { var bd = new Date(p.dateOfBirth), nw = new Date(); pd.push(tt('age', L) + ': ' + (nw.getFullYear() - bd.getUTCFullYear() - (nw.getMonth() < bd.getUTCMonth() || (nw.getMonth() === bd.getUTCMonth() && nw.getDate() < bd.getUTCDate()) ? 1 : 0))); }
+    var oth = nm(p, L === 'th' ? 'en' : 'th'); if (d.personal.other && oth) pd.push(tt('otherName', L) + ': ' + oth);
     var ph = photoSrc ? '<img class="cv-photo" alt="" src="' + esc(photoSrc) + '">' : '';
     var html = '<div class="cv-head"><div><h1 class="cv-name">' + esc(name) + '</h1>' + (hl ? '<div class="cv-line"><b>' + esc(hl) + '</b></div>' : '') + (contacts.length ? '<div class="cv-line">' + esc(contacts.join(' · ')) + '</div>' : '') +
       (adrTxt ? '<div class="cv-line">' + esc(tt('addrLbl', L) + ': ' + adrTxt) + '</div>' : '') +
-      (pd.length ? '<div class="cv-line">' + esc(pd.join(' · ')) + '</div>' : '') + '</div>' + ph + '</div>';
+      (pd.length && !d.gov ? '<div class="cv-line">' + esc(pd.join(' · ')) + '</div>' : '') + '</div>' + ph + '</div>';
+    var no = 0, num = function () { return d.gov ? (++no) + '. ' : ''; };
+    if (d.gov && pd.length) html += '<section class="cv-sec"><h2>' + num() + esc(tt('govPersonal', L)) + '</h2>' + pd.map(function (x) { return '<div class="cv-line">' + esc(x) + '</div>'; }).join('') + '</section>';
     d.sections.forEach(function (sec) {
       if (!sec.on) return;
       var title = esc(sec.title || tt(SEC_LABEL[sec.key], L)), body = '';
       if (sec.key === 'summary') { var tx = d.summary[L] || d.summary[L === 'th' ? 'en' : 'th']; if (tx) body = '<p>' + esc(tx) + '</p>'; }
       else if (sec.key === 'current') { body = curBody(p, L, d.currentShow || { work: true, study: true }); }
       else { var items = secIncluded(sec); body = !items.length ? '' : sec.key === 'skill' ? cvSkills(items, L) : sec.key === 'language' ? cvLanguages(items, L) : items.map(function (r) { return cvItem(r, L); }).join(''); }
-      if (body) html += '<section class="cv-sec"><h2>' + title + '</h2>' + body + '</section>';
+      if (body) html += '<section class="cv-sec"><h2>' + num() + title + '</h2>' + body + '</section>';
     });
     return html;
   }
@@ -1921,8 +1926,8 @@
       return '<option value="' + esc(x.id) + '"' + (d.addressId === x.id ? ' selected' : '') + '>' + esc(t(KIND_KEYS[x.kind]) + ': ' + contactText(x)) + (x.privacy !== 'public' ? ' (' + esc(t('privLbl')) + ')' : '') + '</option>'; }).join('');
     var addrSel = '<div class="fld"><label class="lbl" for="rbAddr">' + esc(t('rbAddr')) + '</label><select id="rbAddr" class="input">' + addrOpts + '</select></div>';
     var ck = c.contacts.filter(function (x) { return !isAddr(x.kind) || d.contactIds.indexOf(x.id) >= 0; }).map(function (x) { return '<label class="chk"><input type="checkbox" class="rbContact" data-id="' + esc(x.id) + '"' + (d.contactIds.indexOf(x.id) >= 0 ? ' checked' : '') + '> ' + esc(t(KIND_KEYS[x.kind]) + ': ' + contactText(x)) + (x.privacy !== 'public' ? ' (' + esc(t('privLbl')) + ')' : '') + '</label>'; }).join('');
-    var pers = [['dob', 'dob'], ['pob', 'pob'], ['nationality', 'nationality'], ['nid', 'nid']].map(function (k) {
-      return '<label class="chk"><input type="checkbox" class="rbPers" data-k="' + k[0] + '"' + (d.personal[k[0]] ? ' checked' : '') + '> ' + esc(t(k[1])) + '</label>'; }).join('');
+    var pers = [['dob', 'dob'], ['pob', 'pob'], ['nationality', 'nationality'], ['nid', 'nid'], ['gender', 'gender'], ['age', 'age'], ['other', 'otherName']].map(function (k) {
+      return '<label class="chk"><input type="checkbox" class="rbPers" data-k="' + k[0] + '"' + (d.personal[k[0]] ? ' checked' : '') + '> ' + esc(t(k[1])) + '</label>'; }).join('') + '<label class="chk"><input type="checkbox" id="rbGov"' + (d.gov ? ' checked' : '') + '> ' + esc(t('rbGov')) + '</label>';
     h += '<div class="card"><h2>' + esc(t('rbContact')) + '</h2>' + addrSel + (ck || '<p class="sub">' + esc(t('rbNoContact')) + '</p>') + '<h2 style="margin-top:14px">' + esc(t('rbPersonal')) + '</h2>' + pers + '</div>';
     h += pkgCard(c, d);
     return h;
@@ -2146,6 +2151,7 @@
     if (el.id === 'rbDur') { d.showDuration = el.checked; refreshPreview(); return true; }
     if (el.id === 'rbHP') { d.filters.hidePrivate = el.checked; initResume(); return true; }
     if (el.classList.contains('rbContact')) { var id = el.getAttribute('data-id'), i = d.contactIds.indexOf(id); if (el.checked && i < 0) d.contactIds.push(id); if (!el.checked && i >= 0) d.contactIds.splice(i, 1); refreshPreview(); return true; }
+    if (el.id === 'rbGov') { d.gov = el.checked; refreshPreview(); return true; }
     if (el.classList.contains('rbPers')) { d.personal[el.getAttribute('data-k')] = el.checked; refreshPreview(); return true; }
     if (el.id === 'rbSumEn' || el.id === 'rbSumTh') { d.summary[el.id === 'rbSumEn' ? 'en' : 'th'] = el.value; refreshPreview(); return true; }
     return false;
@@ -2657,7 +2663,7 @@
     if (exp.length) {
       expCard = '<div class="card"><h2>' + esc(t('expTitle')) + '</h2>' + exp.map(function (x) {
         return '<div class="row"><a href="#documents/' + esc(x.doc.id) + '">' + fileIcon(x.doc) + ' ' + esc(x.doc.fileName) + '</a><span>' + (d.list.length > 1 ? '<span class="sub" style="margin:0">' + esc(displayName(x.p)) + '</span> ' : '') +
-          '<span class="pill warn">' + esc(x.days < 0 ? t('expired') : fillT(t('expDays'), { n: x.days })) + '</span></span></div>'; }).join('') + '</div>';
+          '<span class="pill warn">' + esc(x.days < 0 ? t('expired') : fillT(t('expDays'), { n: x.days })) + '</span></span></div>'; }).join('') + '<button type="button" class="btn ghost" data-ics="1">' + esc(tx('Add reminders to calendar', 'เพิ่มการเตือนในปฏิทิน')) + '</button></div>';
     }
     var bs = await backupStatus(), banner = '';
     if (bs.overdue) {
@@ -3491,6 +3497,38 @@
              dateOfBirth: val('f_dob'), placeOfBirth: val('f_pob'), nationality: val('f_nat'), nationalId: val('f_nid'),
              privateFields: priv, notes: val('f_notes'), status: 'active', current: collectCurrent() };
   }
+  function thaiIdOk(v) {
+    var x = String(v).replace(/[๐-๙]/g, function (c) { return c.charCodeAt(0) - 3664; }).replace(/[\s-]/g, '');
+    if (!/^\d{13}$/.test(x)) return false;
+    for (var i = 0, sum = 0; i < 12; i++) sum += +x[i] * (13 - i);
+    return (11 - sum % 11) % 10 === +x[12];
+  }
+  function idNote(el) {
+    var n = el.parentNode.querySelector('.idNote');
+    if (!n) { n = document.createElement('div'); n.className = 'period idNote'; el.parentNode.appendChild(n); }
+    var v = el.value.trim(), ok = v && thaiIdOk(v);
+    n.className = 'period idNote' + (v && !ok ? ' bad' : '');
+    n.textContent = !v ? '' : ok ? tx('Thai ID format checks out', 'รูปแบบเลขประจำตัวประชาชนถูกต้อง') : tx('Not a valid Thai ID number. Check the 13 digits (ignore this for a foreign ID).', 'เลขประจำตัวประชาชนไม่ถูกต้อง โปรดตรวจ 13 หลัก (ข้ามได้หากเป็นเลขของต่างประเทศ)');
+  }
+  document.addEventListener('input', function (e) { if (e.target.id === 'f_nid') idNote(e.target); });
+  document.addEventListener('focusin', function (e) { if (e.target.id === 'f_nid') idNote(e.target); });
+  // Calendar file: an all-day reminder 30 days before each expiry (or today if that has passed).
+  async function expiryIcs() {
+    var people = {}, ev = [], now = new Date(), today = now.getFullYear() + '-' + p2(now.getMonth() + 1) + '-' + p2(now.getDate());
+    (await repo.list('persons')).forEach(function (x) { people[x.id] = x; });
+    var txt = function (v) { return String(v).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, ' '); };
+    (await repo.list('documents')).forEach(function (x) {
+      if (!x.expiryDate || !people[x.personId] || x.expiryDate < today) return;
+      var at = new Date(Date.parse(x.expiryDate + 'T00:00:00Z') - 30 * 86400000).toISOString().slice(0, 10), day = (at < today ? today : at).replace(/-/g, '');
+      ev.push(['BEGIN:VEVENT', 'UID:' + x.id + '@profilevault', 'DTSTAMP:' + now.toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART;VALUE=DATE:' + day,
+        'SUMMARY:' + txt(tx('Expires ', 'หมดอายุ ') + x.expiryDate + ': ' + x.fileName + ' (' + displayName(people[x.personId]) + ')'),
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Reminder', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
+    });
+    if (!ev.length) { alert(tx('No upcoming expiry dates.', 'ไม่มีเอกสารที่ใกล้หมดอายุ')); return; }
+    await saveFile(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ProfileVault//EN'].concat(ev, ['END:VCALENDAR']).join('\r\n') + '\r\n'], { type: 'text/calendar' }), 'ProfileVault_expiry.ics');
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ics]')) expiryIcs().catch(fail); });
+
   async function savePerson(id) {
     var data = collectPerson(), msg = document.getElementById('formMsg');
     if (!hasName(data)) { msg.textContent = t('nameReq'); return; }
