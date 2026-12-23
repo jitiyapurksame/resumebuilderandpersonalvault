@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="ProfileVault">
 <meta name="theme-color" content="#faf8f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17181f" media="(prefers-color-scheme: dark)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: https://mbyubvpomeobsfwlfhoa.supabase.co; frame-src blob:">
 <title>ProfileVault</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -484,7 +484,7 @@
       contactReq: 'กรุณากรอกรายละเอียดการติดต่อ', tapDelete: 'แตะอีกครั้งเพื่อลบ'
     }
   };
-  var APP_VERSION = '1.12 (minimal icons, gingham backgrounds, B.E. years)';
+  var APP_VERSION = '1.13 (minimal icons, gingham backgrounds, B.E. years)';
   var ICO = {edu: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>', work: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg>', book: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H7a2 2 0 010-4h12M5 18V4"/></svg>', award: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v6M8 20h8"/></svg>', skill: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 015-4l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></svg>', project: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8"/></svg>', lang: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>', activity: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>', pub: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg>', talk: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>', member: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>', mail: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>', folder: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>', file: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg>', image: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l6-6 4 4 2-2 5 5"/></svg>', person: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></svg>', phone: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 13 3 5c0-1 1-2 2-2z"/></svg>'};
 
   Object.assign(I18N.en, {
@@ -1268,6 +1268,7 @@
         dels.push([PERSON_SCOPED[i], it.id]);
       });
       dels.push(['persons', personId]);
+      try { localStorage.setItem('pv_purge', JSON.stringify(JSON.parse(localStorage.getItem('pv_purge') || '[]').concat(dels))); } catch (e) {}
       await repo._write([], dels);
     }
   };
@@ -3601,13 +3602,128 @@
   }
   new MutationObserver(enhanceDates).observe(document.getElementById('view'), { childList: true, subtree: true });
 
+  // ---------- Cloud sync (Supabase). Everything is encrypted on the device before upload. ----------
+  var SB = 'https://mbyubvpomeobsfwlfhoa.supabase.co', SBK = 'sb_publishable_L6TvanB53XGbKXPPC_75LQ_F2xD08Zq';
+  var sync = { busy: false, msg: '' };
+  async function syncState(v) {
+    var db = await openDb(), t2 = db.transaction('workspace', v === undefined ? 'readonly' : 'readwrite'), os = t2.objectStore('workspace');
+    if (v === undefined) return (await reqP(os.get('sync'))) || null;
+    if (v) os.put(Object.assign({}, v, { id: 'sync' })); else os.delete('sync');
+    await txDone(t2);
+  }
+  async function sbFetch(path, opt, token) {
+    opt = opt || {};
+    var r = await fetch(SB + path, { method: opt.method || 'GET', body: opt.body, headers: Object.assign({ apikey: SBK }, token ? { Authorization: 'Bearer ' + token } : {}, opt.headers || {}) });
+    if (!r.ok) { var e = new Error((await r.text()).slice(0, 200) || 'HTTP ' + r.status); e.status = r.status; throw e; }
+    return r;
+  }
+  async function sbAuth(type, body) { return (await sbFetch('/auth/v1/token?grant_type=' + type, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } })).json(); }
+  function sbPut(token, rows) { return sbFetch('/rest/v1/pv_items?on_conflict=user_id,store,id', { method: 'POST', body: JSON.stringify(rows), headers: { 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' } }, token); }
+  async function seal(key, obj) { return toB64(new Uint8Array(await (await encryptBlob(new Blob([JSON.stringify(obj)]), '', key)).arrayBuffer())); }
+  async function unseal(key, s) { return JSON.parse(await (await decryptBlob(new Blob([fromB64(s)]), '', key)).text()); }
+  async function syncConnect(email, password, pass) {
+    var s = await sbAuth('password', { email: email, password: password }), token = s.access_token, uid = s.user.id;
+    var meta = await (await sbFetch('/rest/v1/pv_items?store=eq._meta&select=data', {}, token)).json(), info = meta[0] && JSON.parse(meta[0].data);
+    var salt = info ? fromB64(info.salt) : rnd(16), key = await deriveKey(pass, salt, PBKDF2_ITER);
+    if (info) { try { await unseal(key, info.check); } catch (e) { throw new Error(tx('Wrong sync passphrase.', 'รหัสผ่านซิงก์ไม่ถูกต้อง')); } }
+    else await sbPut(token, [{ user_id: uid, store: '_meta', id: 'key', updated_at: nowIso(), data: JSON.stringify({ salt: toB64(salt), check: await seal(key, 'ok') }) }]);
+    await syncState({ uid: uid, refresh: s.refresh_token, key: key, email: email });
+  }
+  async function syncRun() {
+    if (sync.busy || !navigator.onLine || (vEnabled() && !vault.key)) return;
+    var st = await syncState(); if (!st) return;
+    sync.busy = true; var pulled = 0, pushed = 0;
+    try {
+      syncNote(tx('Syncing…', 'กำลังซิงก์…'));
+      var s = await sbAuth('refresh_token', { refresh_token: st.refresh }), token = s.access_token;
+      st.refresh = s.refresh_token; await syncState(st);
+      var remote = {}, purge = JSON.parse(localStorage.getItem('pv_purge') || '[]');
+      for (var from = 0; ; from += 1000) {
+        var page = await (await sbFetch('/rest/v1/pv_items?select=store,id,updated_at&store=neq._meta&order=store,id&limit=1000&offset=' + from, {}, token)).json();
+        page.forEach(function (x) { remote[x.store + '/' + x.id] = x; });
+        if (page.length < 1000) break;
+      }
+      var file = function (id) { return '/storage/v1/object/' + 'pv-vault/' + st.uid + '/' + id; };
+      // Items deleted forever on this device: leave an empty marker so other devices delete them too.
+      for (var p = 0; p < purge.length; p++) {
+        var k0 = purge[p][0] + '/' + purge[p][1];
+        if (purge[p][0] === 'blobs') await sbFetch(file(purge[p][1]), { method: 'DELETE' }, token).catch(function (e) { if (e.status !== 404 && e.status !== 400) throw e; });
+        else { var m = { user_id: st.uid, store: purge[p][0], id: purge[p][1], updated_at: nowIso(), data: '' }; await sbPut(token, [m]); remote[k0] = m; }
+      }
+      localStorage.removeItem('pv_purge');
+      for (var i = 0; i < TABLES.length; i++) {
+        var store = TABLES[i], local = {};
+        (await repo.list(store, { includeDeleted: true })).forEach(function (o) { local[o.id] = o; });
+        var ids = Object.keys(local);
+        Object.keys(remote).forEach(function (k) { var r = remote[k]; if (r.store === store && !local[r.id]) ids.push(r.id); });
+        for (var j = 0; j < ids.length; j++) {
+          var id = ids[j], L = local[id], R = remote[store + '/' + id], lt = L ? String(L.updatedAt || L.createdAt || '') : '';
+          if (R && (!L || R.updated_at > lt)) {
+            var row = (await (await sbFetch('/rest/v1/pv_items?select=data&store=eq.' + store + '&id=eq.' + encodeURIComponent(id), {}, token)).json())[0];
+            if (!row) continue;
+            if (!row.data) { if (L) { await repo._write([], [[store, id]].concat(L.blobId ? [['blobs', L.blobId]] : [])); pulled++; } continue; }
+            var o = await unseal(st.key, row.data);
+            if (o.blobId && !(await storage.local.get(o.blobId))) {
+              var enc = await (await sbFetch(file(o.blobId), {}, token).catch(function (e) { if (o.deletedAt) return new Response(''); throw e; })).blob();
+              if (enc.size) {
+                var head = JSON.parse(await (await decryptBlob(enc.slice(0, +(await enc.slice(0, 10).text())  + 10).slice(10), '', st.key)).text());
+                var body = await decryptBlob(enc.slice(10 + +(await enc.slice(0, 10).text())), '', st.key);
+                await repo._write([['blobs', await blobRow(o.blobId, new Blob([body], { type: head.type }), head.type)]]);
+              }
+            }
+            await repo._write([[store, await encRow(store, o)]]); pulled++;
+          } else if (L && (!R || lt > R.updated_at)) {
+            if (L.blobId) {
+              var b = await storage.local.get(L.blobId);
+              if (b) {
+                var h = await encryptBlob(new Blob([JSON.stringify({ type: b.type })]), '', st.key);
+                await sbFetch(file(L.blobId), { method: 'POST', body: new Blob([('000000000' + h.size).slice(-10), h, await encryptBlob(b, '', st.key)]), headers: { 'x-upsert': 'true', 'Content-Type': 'application/octet-stream' } }, token);
+              }
+            }
+            await sbPut(token, [{ user_id: st.uid, store: store, id: id, updated_at: lt, data: await seal(st.key, L) }]); pushed++;
+          }
+        }
+      }
+      syncNote(tx('Synced ', 'ซิงก์แล้ว ') + new Date().toLocaleTimeString() + ' · ↓' + pulled + ' ↑' + pushed);
+      if (pulled && !document.querySelector('#view input, #view textarea')) render();
+    } catch (e) {
+      syncNote(tx('Sync failed: ', 'ซิงก์ไม่สำเร็จ: ') + (e && e.message || e));
+    } finally { sync.busy = false; }
+  }
+  function syncNote(m) { sync.msg = m; var el = document.getElementById('syncMsg'); if (el) el.textContent = m; }
+  function syncCard() {
+    setTimeout(async function () {
+      var box = document.getElementById('syncBox'); if (!box) return;
+      var st = await syncState(), inp = function (id, type, label) { return '<label class="lbl" for="' + id + '">' + esc(label) + '</label><input class="input" id="' + id + '" type="' + type + '" autocomplete="off">'; };
+      box.innerHTML = (st ? '<p>' + esc(st.email) + '</p><div class="chips"><button type="button" class="btn" data-sync="now">' + esc(tx('Sync now', 'ซิงก์เดี๋ยวนี้')) + '</button><button type="button" class="btn ghost" data-sync="out">' + esc(tx('Disconnect this device', 'ยกเลิกการเชื่อมต่อ')) + '</button></div>'
+        : inp('syEmail', 'email', tx('Email', 'อีเมล')) + inp('syPw', 'password', tx('Account password', 'รหัสผ่านบัญชี')) + inp('syKey', 'password', tx('Sync passphrase (10+ characters, same on every device)', 'รหัสผ่านซิงก์ (10 ตัวขึ้นไป ใช้เหมือนกันทุกเครื่อง)')) + inp('syKey2', 'password', tx('Repeat passphrase', 'พิมพ์รหัสผ่านซิงก์อีกครั้ง')) + '<button type="button" class="btn" data-sync="in">' + esc(tx('Connect', 'เชื่อมต่อ')) + '</button>') +
+        '<p class="sub" id="syncMsg">' + esc(sync.msg) + '</p>';
+    }, 0);
+    return '<div class="card"><h2>' + esc(tx('Cloud sync', 'ซิงก์ผ่านคลาวด์')) + '</h2><div id="syncBox"></div></div>';
+  }
+  document.addEventListener('click', async function (e) {
+    var b = e.target.closest && e.target.closest('[data-sync]'); if (!b) return;
+    var a = b.getAttribute('data-sync');
+    try {
+      if (a === 'in') {
+        var k = val('syKey');
+        if (k.length < 10 || k !== val('syKey2')) { syncNote(tx('Passphrases must match and be at least 10 characters.', 'รหัสผ่านต้องตรงกันและยาวอย่างน้อย 10 ตัว')); return; }
+        await syncConnect(val('syEmail').trim(), document.getElementById('syPw').value, k); render(); await syncRun();
+      } else if (a === 'out') { await syncState(false); sync.msg = ''; render(); } else await syncRun();
+    } catch (err) { syncNote(err && err.message || String(err)); }
+  });
+  var syncLater = function () { syncRun().catch(function () {}); };
+  setTimeout(syncLater, 3000); setInterval(syncLater, 120000);
+  window.addEventListener('online', syncLater);
+  document.addEventListener('visibilitychange', syncLater);
+
   function settingsView() {
     var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
     var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     var install = standalone ? '<span class="pill ok">' + esc(t('installed')) + '</span>'
                              : (ios ? '<p style="margin:0">' + esc(t('installIos')) + '</p>' : '<p class="sub" style="margin:0">—</p>');
     return head(t('settings'), t('deviceNote')) +
-      ginghamCard() + '<div class="card"><h2>' + esc(t('language')) + '</h2><div class="seg" role="group">' +
+      ginghamCard() + syncCard() + '<div class="card"><h2>' + esc(t('language')) + '</h2><div class="seg" role="group">' +
         '<button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">English</button>' +
         '<button data-lang="th" class="' + (lang === 'th' ? 'on' : '') + '">ไทย</button></div></div>' +
       '<div class="card"><h2>' + esc(t('appearance')) + '</h2><p style="margin:0">' + esc(t('autoTheme')) + '</p></div>' +
