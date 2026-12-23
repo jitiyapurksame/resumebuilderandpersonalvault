@@ -484,7 +484,7 @@
       contactReq: 'กรุณากรอกรายละเอียดการติดต่อ', tapDelete: 'แตะอีกครั้งเพื่อลบ'
     }
   };
-  var APP_VERSION = '1.10 (minimal icons, gingham backgrounds, B.E. years)';
+  var APP_VERSION = '1.11 (minimal icons, gingham backgrounds, B.E. years)';
   var ICO = {edu: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>', work: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg>', book: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H7a2 2 0 010-4h12M5 18V4"/></svg>', award: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v6M8 20h8"/></svg>', skill: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 015-4l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></svg>', project: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8"/></svg>', lang: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>', activity: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>', pub: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg>', talk: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>', member: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>', mail: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>', folder: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>', file: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg>', image: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l6-6 4 4 2-2 5 5"/></svg>', person: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></svg>', phone: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 13 3 5c0-1 1-2 2-2z"/></svg>'};
 
   Object.assign(I18N.en, {
@@ -2687,6 +2687,7 @@
       var p = await repo.get('persons', sub);
       if (!p || p.deletedAt) return head(t('people'), '') + '<div class="card empty">' + esc(t('notFound')) + '</div><a class="btn ghost" href="#people">' + esc(t('back')) + '</a>';
       if (parts[2] === 'edit') return personForm(p);
+      if (parts[2] === 'import') return importView(p);
       if (parts[2] === 'timeline') return timelineView(p);
       if (parts[2] === 'rec') return recordsView(p, parts[3], parts[4]);
       if (parts[2] === 'contact') return contactForm(p, parts[3] && parts[3] !== 'new' ? await repo.get('contacts', parts[3]) : null);
@@ -2835,6 +2836,151 @@
       '<div class="toolbar"><button class="btn" data-action="save-record" data-person="' + esc(p.id) + '" data-type="' + type + '" data-id="' + esc(r ? r.id : '') + '">' + esc(t('save')) + '</button>' +
       '<a class="btn ghost" href="#people/' + esc(p.id) + '/rec/' + type + '">' + esc(t('cancel')) + '</a></div>';
   }
+  // ---------- Import from Excel, CSV, Word or pasted text ----------
+  var imp = { rows: [], pid: '' };
+  function tx(en, th) { return lang === 'th' ? th : en; }
+  var IMP_HEAD = [['education', /^(education|academic|การศึกษา|ประวัติการศึกษา|วุฒิ)/i], ['experience', /^((work |professional |employment )?(experience|history)|employment|ประสบการณ์|ประวัติการ(ทำงาน|รับราชการ)|ตำแหน่ง)/i],
+    ['training', /^(training|courses|certificat|การ(ฝึก)?อบรม|ประวัติการ(ฝึก)?อบรม|การดูงาน)/i], ['award', /^(awards?|honou?rs|รางวัล|เกียรติ|เครื่องราช)/i], ['skill', /^((key |technical )?skills|ทักษะ|ความสามารถ)/i],
+    ['project', /^((research )?projects?|โครงการ|ผลงานวิจัย)/i], ['language', /^(languages?|ภาษา)/i], ['activity', /^(activit|volunteer|กิจกรรม)/i], ['publication', /^(publications?|ผลงานตีพิมพ์|ผลงานทางวิชาการ|บทความ)/i],
+    ['talk', /^(talks|presentations|speaking|invited|การบรรยาย|วิทยากร)/i], ['membership', /^(memberships?|affiliations|สมาชิก)/i], ['reference', /^(references?|referees|บุคคลอ้างอิง)/i]];
+  var MON = ['jan|ม\\.ค\\.|มกราคม', 'feb|ก\\.พ\\.|กุมภาพันธ์', 'mar|มี\\.ค\\.|มีนาคม', 'apr|เม\\.ย\\.|เมษายน', 'may|พ\\.ค\\.|พฤษภาคม', 'jun|มิ\\.ย\\.|มิถุนายน', 'jul|ก\\.ค\\.|กรกฎาคม', 'aug|ส\\.ค\\.|สิงหาคม', 'sep|ก\\.ย\\.|กันยายน', 'oct|ต\\.ค\\.|ตุลาคม', 'nov|พ\\.ย\\.|พฤศจิกายน', 'dec|ธ\\.ค\\.|ธันวาคม'];
+  var MW = '(?:' + MON.join('|') + ')[a-z]*\\.?';
+  var DATE_RE = '(?:\\d{4}-\\d{1,2}(?:-\\d{1,2})?|\\d{1,2}[/.]\\d{1,2}[/.]\\d{4}|(?:\\d{1,2}\\s*)?' + MW + '\\s*(?:พ\\.ศ\\.\\s*)?\\d{4}|(?:พ\\.ศ\\.\\s*)?(?:19|20|24|25)\\d\\d)';
+  function ce(y) { y = +y; return y > 2400 ? y - 543 : y; }
+  function p2(n) { return ('0' + n).slice(-2); }
+  // Returns { v: 'YYYY-MM' or 'YYYY-MM-DD', guess: true when only a year was given }, or null if unreadable.
+  function impDate(s) {
+    s = String(s || '').trim().replace(/[๐-๙]/g, function (c) { return c.charCodeAt(0) - 3664; }).replace(/พ\.ศ\.\s*/, '');
+    var m, y, mo, d, guess = false;
+    if (!s) return { v: '' };
+    if (/^\d{5}(\.\d+)?$/.test(s)) return { v: new Date(Math.round((+s - 25569) * 86400000)).toISOString().slice(0, 10) };
+    if ((m = s.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?/))) { y = m[1]; mo = +m[2]; d = m[3]; }
+    else if ((m = s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/))) { d = m[1]; mo = +m[2]; y = m[3]; }
+    else if ((m = s.match(new RegExp('^(\\d{1,2})?\\s*(' + MW + ')\\s*(\\d{4})$', 'i')))) { d = m[1]; y = m[3]; for (mo = 1; mo < 12; mo++) if (new RegExp('^(' + MON[mo - 1] + ')', 'i').test(m[2])) break; }
+    else if (/^\d{4}$/.test(s)) { y = s; mo = 1; guess = true; }
+    else return null;
+    y = ce(y);
+    if (mo < 1 || mo > 12 || (d && (+d < 1 || +d > dimOf(y, mo)))) return null;
+    return { v: y + '-' + p2(mo) + (d ? '-' + p2(d) : ''), guess: guess };
+  }
+  function parseCsv(s) {
+    var d = s.split('\n')[0].indexOf('\t') >= 0 ? '\t' : ',', rows = [], row = [], cell = '', q = false;
+    s = s.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+    for (var i = 0; i < s.length; i++) {
+      var c = s[i];
+      if (q) { if (c === '"') { if (s[i + 1] === '"') { cell += c; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && !cell) q = true;
+      else if (c === d) { row.push(cell); cell = ''; }
+      else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    row.push(cell); rows.push(row);
+    return rows.filter(function (r) { return r.some(function (x) { return x.trim(); }); });
+  }
+  async function xmlOf(z, name) { var b = await zipEntry(z, name); return b ? new DOMParser().parseFromString(await b.text(), 'application/xml') : null; }
+  function tags(el, n) { return Array.prototype.slice.call(el.getElementsByTagName(n)); }
+  async function readXlsx(file) {
+    var z = await readZip(file), ss = await xmlOf(z, 'xl/sharedStrings.xml'), out = [];
+    var str = ss ? tags(ss, 'si').map(function (si) { return tags(si, 't').map(function (x) { return x.textContent; }).join(''); }) : [];
+    var names = Object.keys(z.entries).filter(function (n) { return /^xl\/worksheets\/[^\/]+\.xml$/.test(n); }).sort();
+    for (var i = 0; i < names.length; i++) {
+      var x = await xmlOf(z, names[i]);
+      out.push(tags(x, 'row').map(function (r) {
+        var row = [];
+        tags(r, 'c').forEach(function (c, k) {
+          var ref = (c.getAttribute('r') || '').replace(/\d+/g, ''), col = ref ? ref.split('').reduce(function (a, ch) { return a * 26 + ch.charCodeAt(0) - 64; }, 0) - 1 : k;
+          var v = tags(c, 'v')[0], ty = c.getAttribute('t');
+          row[col] = ty === 'inlineStr' ? tags(c, 't').map(function (e) { return e.textContent; }).join('') : !v ? '' : ty === 's' ? str[+v.textContent] : v.textContent;
+        });
+        return Array.from(row, function (v) { return v || ''; });
+      }).filter(function (r) { return r.some(Boolean); }));
+    }
+    return out;
+  }
+  function typeFrom(s) { s = String(s || '').trim(); for (var i = 0; i < IMP_HEAD.length; i++) if (IMP_HEAD[i][1].test(s) || s.toLowerCase() === IMP_HEAD[i][0]) return IMP_HEAD[i][0]; return ''; }
+  function impRow(type, title, org, start, end, desc) {
+    var a = impDate(start), now = /present|current|now|ปัจจุบัน/i.test(end || ''), b = now ? { v: '' } : impDate(end), note = [];
+    if (!a || !b) note.push(tx('Date not understood: ', 'อ่านวันที่ไม่ได้: ') + [start, end].filter(Boolean).join(' – '));
+    if ((a && a.guess) || (b && b.guess)) note.push(tx('Only a year was given: month filled in (start January, end December). Please check.', 'มีเฉพาะปี จึงเติมเดือน (เริ่ม ม.ค. สิ้นสุด ธ.ค.) โปรดตรวจสอบ'));
+    if (b && b.guess) b.v = b.v.slice(0, 4) + '-12';
+    return { type: type, title: String(title || '').trim(), org: String(org || '').trim(), start: a ? a.v : '', end: b ? b.v : '', current: now, desc: desc || '', note: note.join('. ') };
+  }
+  function fromTable(rows, fallback) {
+    var keys = { type: /^(type|section|category|ประเภท|หมวด)/i, title: /(title|position|qualification|degree|course|name|award|ตำแหน่ง|ชื่อ|วุฒิ|หลักสูตร|รายการ)/i, org: /(organi|institution|school|company|employer|provider|หน่วยงาน|สถาบัน|สถานที่)/i,
+      start: /(start|from|^date|year|ตั้งแต่|เริ่ม|วันที่|ปี)/i, end: /(end|^to\b|finish|until|สิ้นสุด|ถึง)/i, desc: /(desc|detail|duties|responsib|รายละเอียด|หน้าที่)/i }, col = {};
+    (rows[0] || []).forEach(function (h, i) { Object.keys(keys).some(function (k) { if (col[k] === undefined && keys[k].test(String(h).trim())) { col[k] = i; return true; } return false; }); });
+    if (col.title === undefined) return [];
+    return rows.slice(1).map(function (r) { var g = function (k) { return col[k] === undefined ? '' : r[col[k]] || ''; }; return impRow(typeFrom(g('type')) || fallback, g('title'), g('org'), g('start'), g('end'), g('desc')); }).filter(function (x) { return x.title; });
+  }
+  function fromText(text, fallback) {
+    var out = [], type = fallback, range = new RegExp('(' + DATE_RE + ')(?:\\s*(?:-|–|—|to|ถึง)\\s*(' + DATE_RE + '|present|current|now|ปัจจุบัน))?', 'i');
+    String(text).split(/\n/).forEach(function (line) {
+      var l = line.trim(); if (!l) return;
+      var h = l.length < 45 && !/\d{4}/.test(l) && typeFrom(l.replace(/[:：]$/, ''));
+      if (h) { type = h; return; }
+      if (/^[•●▪\-*]\s*/.test(l) && out.length) { var last = out[out.length - 1]; last.desc += (last.desc ? '\n' : '') + l.replace(/^[•●▪\-*]\s*/, ''); return; }
+      var m = l.match(range), rest = m ? l.replace(m[0], ' ') : l;
+      var parts = rest.split(/\t+|\s\|\s|,\s+|\s[–—]\s| {3,}/).map(function (s) { return s.replace(/^[\s\-–—:()]+|[\s\-–—:(]+$/g, ''); }).filter(Boolean);
+      if (!parts.length) { var p = out[out.length - 1]; if (p && m && !p.start) { var d = impRow(p.type, p.title, p.org, m[1], m[2]); p.start = d.start; p.end = d.end; p.current = d.current; p.note = d.note; } return; }
+      out.push(impRow(type, parts[0], parts.slice(1).join(', '), m && m[1], m && m[2]));
+    });
+    return out;
+  }
+  async function importView(p) {
+    imp = { rows: [], pid: p.id };
+    var opts = '<option value="">' + esc(tx('Detect from headings / type column', 'ดูจากหัวข้อ / คอลัมน์ประเภท')) + '</option>' + Object.keys(TYPE_DEFS).map(function (k) { return '<option value="' + k + '">' + esc(t(TYPE_DEFS[k].label)) + '</option>'; }).join('');
+    return '<p><a href="#people/' + esc(p.id) + '">← ' + esc(displayName(p)) + '</a></p>' + head(tx('Import records', 'นำเข้าข้อมูล'), displayName(p)) +
+      '<div class="card"><label class="lbl" for="impType">' + esc(tx('Put items without a section into', 'รายการที่ไม่มีหัวข้อ ให้ใส่ใน')) + '</label><select id="impType" class="input">' + opts + '</select>' +
+      '<label class="lbl" for="impFile">' + esc(tx('File: Excel (.xlsx), CSV or Word (.docx)', 'ไฟล์ Excel (.xlsx), CSV หรือ Word (.docx)')) + '</label><input type="file" id="impFile" class="input" accept=".xlsx,.csv,.tsv,.txt,.docx">' +
+      '<label class="lbl" for="impText">' + esc(tx('Or paste text from a CV (for a PDF, copy its text)', 'หรือวางข้อความจากประวัติ (ถ้าเป็น PDF ให้คัดลอกข้อความ)')) + '</label><textarea id="impText" class="input" rows="5"></textarea>' +
+      '<p class="sub">' + esc(tx('Excel/CSV: first row is headings, such as Type, Title, Organization, Start, End, Description. Nothing is saved until you review it.', 'Excel/CSV: แถวแรกเป็นหัวคอลัมน์ เช่น ประเภท ชื่อ หน่วยงาน เริ่ม สิ้นสุด รายละเอียด ยังไม่บันทึกจนกว่าจะตรวจสอบ')) + '</p>' +
+      '<button type="button" class="btn" data-imp="read">' + esc(tx('Review', 'ตรวจสอบ')) + '</button><p class="msg" id="impMsg"></p></div><div id="impOut"></div>';
+  }
+  async function impRead() {
+    var file = document.getElementById('impFile').files[0], fb = val('impType'), msg = document.getElementById('impMsg'), rows = [];
+    msg.textContent = '';
+    try {
+      if (!file) rows = fromText(val('impText'), fb);
+      else if (/\.xlsx$/i.test(file.name)) (await readXlsx(file)).forEach(function (sh) { rows = rows.concat(fromTable(sh, fb)); });
+      else if (/\.docx$/i.test(file.name)) {
+        var x = await xmlOf(await readZip(file), 'word/document.xml');
+        rows = fromText(tags(x, 'w:p').map(function (p) { return tags(p, '*').map(function (e) { return e.nodeName === 'w:t' ? e.textContent : e.nodeName === 'w:tab' && e.parentNode.nodeName === 'w:r' ? '\t' : ''; }).join(''); }).join('\n'), fb);
+      } else { var s = await file.text(); rows = fromTable(parseCsv(s), fb); if (!rows.length) rows = fromText(s, fb); }
+    } catch (e) { msg.textContent = tx('This file could not be read. Try copying its text into the box.', 'อ่านไฟล์นี้ไม่ได้ ลองคัดลอกข้อความมาวาง'); return; }
+    var have = (await repo.list('records', { personId: imp.pid })).map(impKey);
+    imp.rows = rows;
+    var sel = function (v) { return '<option value="">' + esc(tx('Choose a section', 'เลือกหมวด')) + '</option>' + Object.keys(TYPE_DEFS).map(function (k) { return '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + esc(t(TYPE_DEFS[k].label)) + '</option>'; }).join(''); };
+    document.getElementById('impOut').innerHTML = !rows.length ? '<div class="card empty">' + esc(tx('No items found. Check the headings, or paste the text.', 'ไม่พบรายการ ตรวจหัวคอลัมน์หรือวางข้อความ')) + '</div>' : rows.map(function (r, i) {
+      var dup = have.indexOf(impKey({ type: r.type, title: r.title, organization: r.org, startDate: r.start })) >= 0;
+      var inp = function (k, label) { return '<input class="input" data-k="' + k + '" aria-label="' + esc(label) + '" placeholder="' + esc(label) + '" value="' + esc(r[k]) + '">'; };
+      return '<div class="card" data-improw="' + i + '"><label class="chk"><input type="checkbox" data-k="use"' + (r.type && !dup ? ' checked' : '') + '> ' + esc(tx('Import', 'นำเข้า')) + (dup ? ' <span class="pill">' + esc(tx('Already saved', 'มีอยู่แล้ว')) + '</span>' : '') + '</label>' +
+        '<select class="input" data-k="type" aria-label="' + esc(tx('Section', 'หมวด')) + '">' + sel(r.type) + '</select>' + inp('title', tx('Title', 'ชื่อ')) + inp('org', tx('Organization', 'หน่วยงาน')) + inp('start', tx('Start (YYYY-MM)', 'เริ่ม (ค.ศ. หรือ พ.ศ.)')) + inp('end', tx('End (YYYY-MM)', 'สิ้นสุด')) +
+        (r.desc ? '<p class="sub">' + esc(r.desc) + '</p>' : '') + (r.note ? '<p class="period bad">' + esc(r.note) + '</p>' : '') + '</div>';
+    }).join('') + '<button type="button" class="btn" data-imp="save">' + esc(tx('Save ticked items', 'บันทึกรายการที่เลือก')) + '</button><p class="msg" id="impSaveMsg"></p>';
+  }
+  function impKey(r) { return [r.type, titleText(r.title), titleText(r.organization), String(r.startDate || '').slice(0, 7)].join('|').toLowerCase(); }
+  function bilingual(s) { return /[ก-๙]/.test(s) ? { en: '', th: s } : { en: s, th: '' }; }
+  async function impSave(btn) {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-improw]')), todo = [], bad = '';
+    cards.forEach(function (c) {
+      var g = function (k) { return c.querySelector('[data-k="' + k + '"]'); };
+      if (!g('use').checked) return;
+      var a = impDate(g('start').value), b = impDate(g('end').value), r = imp.rows[+c.getAttribute('data-improw')], title = g('title').value.trim();
+      if (!g('type').value || !title || !a || !b) { bad = tx('Each ticked item needs a section, a title and readable dates.', 'รายการที่เลือกต้องมีหมวด ชื่อ และวันที่ที่อ่านได้'); c.scrollIntoView(); return; }
+      todo.push({ card: c, rec: { personId: imp.pid, type: g('type').value, title: bilingual(title), organization: bilingual(g('org').value.trim()), startDate: a.v, endDate: b.v, current: r.current && !b.v, description: bilingual(r.desc), data: {}, tags: [], privacy: 'public' } });
+    });
+    var msg = document.getElementById('impSaveMsg');
+    if (bad || !todo.length) { msg.textContent = bad || tx('Nothing is ticked.', 'ยังไม่ได้เลือก'); return; }
+    btn.disabled = true;
+    var n = 0;
+    try { for (; n < todo.length; n++) { await repo.create('records', todo[n].rec); todo[n].card.remove(); } }
+    finally { btn.disabled = false; msg.textContent = tx('Saved: ', 'บันทึกแล้ว: ') + n; }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-imp]');
+    if (b) (b.getAttribute('data-imp') === 'read' ? impRead() : impSave(b)).catch(function (err) { var m = document.getElementById('impSaveMsg') || document.getElementById('impMsg'); if (m) m.textContent = err && err.message || String(err); });
+  });
+
   function collectRecord(type) {
     var rec = { data: {} };
     TYPE_DEFS[type].fields.forEach(function (f) {
@@ -3318,7 +3464,7 @@
     if (!curHasWork(p) && !curHasStudy(p)) rows += '<div class="row"><span class="sub" style="margin:0">' + esc(t('curTitle')) + '</span><span><a href="#people/' + esc(p.id) + '/edit">' + esc(t('curAdd')) + '</a></span></div>';
     return '<p><a href="#people">← ' + esc(t('people')) + '</a></p>' +
       '<div class="card item">' + avatar(p, am[p.id], true) + '<span class="txt"><h1 style="margin:0">' + esc(displayName(p)) + '</h1><span class="sub" style="margin:0">' + esc(otherName(p)) + '</span></span></div>' +
-      '<div class="toolbar"><a class="btn" href="#people/' + esc(p.id) + '/edit">' + esc(t('edit')) + '</a><a class="btn ghost" href="#people/' + esc(p.id) + '/timeline">' + esc(t('timeline')) + '</a>' +
+      '<div class="toolbar"><a class="btn" href="#people/' + esc(p.id) + '/edit">' + esc(t('edit')) + '</a><a class="btn ghost" href="#people/' + esc(p.id) + '/timeline">' + esc(t('timeline')) + '</a><a class="btn ghost" href="#people/' + esc(p.id) + '/import">' + esc(tx('Import', 'นำเข้า')) + '</a>' +
         (isA ? '<span class="pill ok" style="align-self:center">' + esc(t('activeLbl')) + '</span>' : '<button class="btn ghost" data-action="make-active" data-id="' + esc(p.id) + '">' + esc(t('makeActive')) + '</button>') +
         '<button class="btn ghost" data-action="ask-delete">' + esc(t('del')) + '</button></div>' +
       '<div id="delBox" class="card" hidden><p><b>' + esc(t('delAsk')) + '</b></p><p class="sub">' + esc(t('delWarn')) + '</p>' +
