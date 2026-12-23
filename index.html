@@ -132,6 +132,8 @@
   .meter { height:10px; border-radius:99px; background:var(--pill-bg); overflow:hidden; margin-top:8px; }
   .meter i { display:block; height:100%; background:var(--ok); }
   .meter i.warn { background:var(--warn); } .meter i.bad { background:var(--danger-ink); }
+  .lockScreen { position:fixed; inset:0; z-index:1000; background:var(--bg); display:flex; align-items:flex-start; justify-content:center; padding:calc(40px + env(safe-area-inset-top,0px)) 20px 40px; overflow:auto; }
+  .lockBox { width:100%; max-width:420px; }
   .period { font-size:14px; color:var(--muted); padding:0 2px 6px; min-height:20px; }
   .period.bad { color:var(--warn); font-weight:700; }
   .input:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 3px var(--ring); }
@@ -175,6 +177,26 @@
   .tl-item:before { content:''; position:absolute; left:-25px; top:13px; width:10px; height:10px; border-radius:50%; background:var(--mint); border:2px solid var(--bg); }
   #nav a { min-width:0; } @media (max-width:420px) { #nav a { font-size:11px; } }
   a:focus-visible, button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+
+  .mi { width:1.25em; height:1.25em; vertical-align:-.25em; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .avatar .mi { width:24px; height:24px; } .empty .big .mi { width:42px; height:42px; }
+  #view a:not([class]) { color:var(--accent); }
+  .dp { display:flex; gap:6px; } .dp select { min-width:0; flex:1; padding:6px; } .dp select:last-child { flex:1.8; }
+  @media screen {
+    html[data-gingham] body, html[data-gingham] .lockScreen { background-color:var(--g-base); background-image:linear-gradient(90deg, rgba(var(--g),.16) 50%, transparent 50%), linear-gradient(rgba(var(--g),.16) 50%, transparent 50%); background-size:28px 28px; }
+    html[data-gingham="blue"] { --g-base:#f7faff; --g:126,163,230; }
+    html[data-gingham="pink"] { --g-base:#fff8fa; --g:236,140,172; }
+    html[data-gingham="purple"] { --g-base:#fbf9ff; --g:165,140,226; }
+    html[data-gingham="green"] { --g-base:#f7fcf8; --g:120,190,145; }
+    html[data-gingham="grey"] { --g-base:#fafafa; --g:150,155,165; }
+    @media (prefers-color-scheme: light) { html[data-gingham="blue"] { --accent:#4461ad; --accent-soft:#e9f0fd; --btn-bg:#d3e1fb; --btn-ink:#27407a; --pill-bg:#e9f0fd; --pill-ink:#4461ad; } }
+    @media (prefers-color-scheme: light) { html[data-gingham="pink"] { --accent:#a8456b; --accent-soft:#fdeaf1; --btn-bg:#f9d5e2; --btn-ink:#7a2747; --pill-bg:#fdeaf1; --pill-ink:#a8456b; } }
+    @media (prefers-color-scheme: light) { html[data-gingham="purple"] { --accent:#6a51ad; --accent-soft:#f0ebfc; --btn-bg:#e1d8f9; --btn-ink:#43307a; --pill-bg:#f0ebfc; --pill-ink:#6a51ad; } }
+    @media (prefers-color-scheme: light) { html[data-gingham="green"] { --accent:#31714f; --accent-soft:#e6f5ec; --btn-bg:#ccebd8; --btn-ink:#1f5138; --pill-bg:#e6f5ec; --pill-ink:#31714f; } }
+    @media (prefers-color-scheme: light) { html[data-gingham="grey"] { --accent:#535a69; --accent-soft:#eeeff2; --btn-bg:#dee0e6; --btn-ink:#2f3441; --pill-bg:#eeeff2; --pill-ink:#535a69; } }
+    @media (prefers-color-scheme: dark) { html[data-gingham] { --g-base:#17181f; } }
+    .gsw { width:20px; height:20px; border-radius:6px; display:inline-block; vertical-align:-4px; margin-right:6px; background:rgb(var(--c)); }
+  }
 </style>
 </head>
 <body>
@@ -462,14 +484,15 @@
       contactReq: 'กรุณากรอกรายละเอียดการติดต่อ', tapDelete: 'แตะอีกครั้งเพื่อลบ'
     }
   };
-  var APP_VERSION = '1.8 (backup safety net, storage safety, pick lists)';
+  var APP_VERSION = '1.9.2 (minimal icons, gingham backgrounds, B.E. years)';
+  var ICO = {edu: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>', work: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg>', book: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H7a2 2 0 010-4h12M5 18V4"/></svg>', award: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v6M8 20h8"/></svg>', skill: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 015-4l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></svg>', project: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8"/></svg>', lang: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>', activity: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>', pub: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg>', talk: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>', member: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>', mail: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>', folder: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>', file: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg>', image: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l6-6 4 4 2-2 5 5"/></svg>', person: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></svg>', phone: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 13 3 5c0-1 1-2 2-2z"/></svg>'};
 
   Object.assign(I18N.en, {
     pickCommon: 'Common ones: choose from list (fills English and Thai)', pickOther: 'Other (type your own)…', pickType: 'Type here',
     periodLbl: 'Duration', periodToday: 'to today', periodBad: 'The end date is before the start date',
     pYear: 'year', pYears: 'years', pMonth: 'month', pMonths: 'months', pDay: 'day', pDays: 'days',
     fListening: 'Listening', fReading: 'Reading',
-    rbDateStyle: 'Dates on the document', rbDSMonth: 'Month and year (Jan 2024)', rbDSFull: 'Full dates (1 January 2024)',
+    rbShowBE: 'Show B.E. years too (English documents)', rbDateStyle: 'Dates on the document', rbDSMonth: 'Month and year (Jan 2024)', rbDSFull: 'Full dates (1 January 2024)',
     rbShowDur: 'Show duration after each period (e.g. 2 years 3 months)'
   });
   Object.assign(I18N.th, {
@@ -477,7 +500,7 @@
     periodLbl: 'ระยะเวลา', periodToday: 'ถึงปัจจุบัน', periodBad: 'วันสิ้นสุดอยู่ก่อนวันเริ่มต้น',
     pYear: 'ปี', pYears: 'ปี', pMonth: 'เดือน', pMonths: 'เดือน', pDay: 'วัน', pDays: 'วัน',
     fListening: 'การฟัง', fReading: 'การอ่าน',
-    rbDateStyle: 'รูปแบบวันที่ในเอกสาร', rbDSMonth: 'เดือนและปี (ม.ค. 2567)', rbDSFull: 'วันที่เต็ม (1 มกราคม 2567)',
+    rbShowBE: 'แสดงปี พ.ศ. ด้วย (เอกสารภาษาอังกฤษ)', rbDateStyle: 'รูปแบบวันที่ในเอกสาร', rbDSMonth: 'เดือนและปี (ม.ค. 2567)', rbDSFull: 'วันที่เต็ม (1 มกราคม 2567)',
     rbShowDur: 'แสดงระยะเวลาต่อท้ายแต่ละช่วง (เช่น 2 ปี 3 เดือน)'
   });
 
@@ -689,7 +712,7 @@
       else {
         var ws = await initWorkspace(), n = (await repo.list('persons')).length;
         var age = ws.lastBackupAt ? (Date.now() - Date.parse(ws.lastBackupAt)) / 86400000 : 9999;
-        if (n > 0 && age > 14 && currentRoute().id !== 'home') note = { lvl: 'info', msg: t('bkRemind'), href: '#home', cta: t('bkNow') };
+        if (n > 0 && age > 14 && currentRoute().id !== 'dashboard') note = { lvl: 'info', msg: t('bkRemind'), href: '#dashboard', cta: t('bkNow') };
       }
       paintStoreBanner(note);
     } catch (e) { /* never block the app */ }
@@ -725,6 +748,249 @@
     chkMore: 'มี {n} รายการในไฟล์สำรองที่ไม่มีในเครื่องนี้ (การกู้คืนจะเพิ่มให้)', chkEnc: 'ไฟล์สำรองมีรหัสผ่านและเปิดได้ด้วยรหัสผ่านที่ใส่',
     a2hsTitle: 'เก็บข้อมูลให้ปลอดภัยขึ้น', a2hsBody: 'เปิดหน้านี้ใน Safari แตะแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” จากนั้นเปิดแอปจากไอคอนบนหน้าจอโฮม เบราว์เซอร์จะลบข้อมูลของคุณน้อยลงมาก', a2hsHide: 'ซ่อน'
   });
+
+  // ---------- App lock: keys, lock screen, settings (v1.9) ----------
+  Object.assign(I18N.en, {
+    lkTitle: 'App lock', lkOn: 'On', lkOff: 'Off',
+    lkIntro: 'Locks the app with a PIN or passphrase and encrypts everything stored on this device (records, documents, photos), so it cannot be read without it, even if someone copies the browser data.',
+    lkLimits: 'It does not protect backup files (give those a passphrase when you back up) or a phone that is already unlocked and open on this app. A 6-digit PIN can be guessed by software if someone copies the data; a passphrase of four or more random words is much stronger. If you forget it and lose the recovery code, the data on this device cannot be opened; your backups still can.',
+    lkNew: 'New PIN or passphrase (at least 6 characters)', lkNew2: 'Repeat it', lkOldLbl: 'Current PIN or passphrase',
+    lkTurnOn: 'Turn on app lock', lkShort: 'Use at least 6 characters.', lkMismatch: 'The two entries do not match.',
+    lkRecTitle: 'Your recovery code', lkRecWarn: 'Write this code on paper and keep it somewhere safe, not in this phone. It is the only way to open your data if you forget the PIN. It is shown only once.',
+    lkRecSaved: 'I have written it down', lkRecGo: 'Encrypt my data now',
+    lkWorking: 'Encrypting… keep this page open. {n}%', lkWorkingOff: 'Decrypting… keep this page open. {n}%', lkFinishing: 'Finishing encryption… {n}%',
+    lkDone: 'App lock is on. Your data is encrypted on this device.', lkOffDone: 'App lock is off. Your data is no longer encrypted.',
+    lkLockNow: 'Lock now', lkChange: 'Change PIN or passphrase', lkChangeGo: 'Change', lkNewRec: 'Make a new recovery code', lkNewRecGo: 'Make new code', lkTurnOff: 'Turn off app lock', lkOffGo: 'Turn off',
+    lkWrong: 'That is not correct.', lkChanged: 'Changed.', lkAuto: 'Lock automatically after', lkAutoNever: 'Only when the app is closed', lkMin: '{n} minutes', lkMin1: '1 minute',
+    lkBackupNote: 'Backup files are not covered by the app lock. Protect them with a passphrase when you back up.',
+    lkLocked: 'ProfileVault is locked', lkEnter: 'PIN or passphrase', lkUnlock: 'Unlock', lkWait: 'Too many tries. Wait {n} seconds.', lkBadPin: 'Wrong PIN or passphrase.',
+    lkForgot: 'Forgot it?', lkRecUse: 'Use my recovery code', lkRecInput: 'Recovery code', lkRecNewPin: 'New PIN or passphrase', lkRecOk: 'Unlock with code', lkRecBad: 'That recovery code is not correct.',
+    lkEraseTitle: 'Erase this device and start again', lkEraseNote: 'This permanently deletes all data in this browser. You can then restore a backup file. Type ERASE to confirm.', lkEraseGo: 'Erase everything',
+    lkLockedErr: 'The app is locked. Unlock it and try again.', lkCorrupt: 'This item could not be decrypted.'
+  });
+  Object.assign(I18N.th, {
+    lkTitle: 'ล็อกแอป', lkOn: 'เปิด', lkOff: 'ปิด',
+    lkIntro: 'ล็อกแอปด้วยรหัส PIN หรือวลีรหัสผ่าน และเข้ารหัสทุกอย่างที่เก็บในเครื่องนี้ (รายการ เอกสาร รูปภาพ) จึงอ่านไม่ได้หากไม่มีรหัส แม้มีคนคัดลอกข้อมูลของเบราว์เซอร์ไป',
+    lkLimits: 'ไม่ครอบคลุมไฟล์สำรอง (ควรตั้งรหัสผ่านให้ไฟล์สำรองเมื่อสำรองข้อมูล) และไม่ป้องกันโทรศัพท์ที่ปลดล็อกและเปิดแอปนี้ค้างอยู่ PIN 6 หลักอาจถูกโปรแกรมเดาได้หากมีคนคัดลอกข้อมูลไป วลีรหัสผ่านที่เป็นคำสุ่มตั้งแต่สี่คำขึ้นไปแข็งแรงกว่ามาก หากลืมรหัสและทำรหัสกู้คืนหาย จะเปิดข้อมูลในเครื่องนี้ไม่ได้ แต่ไฟล์สำรองยังใช้ได้',
+    lkNew: 'PIN หรือวลีรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)', lkNew2: 'พิมพ์อีกครั้ง', lkOldLbl: 'PIN หรือวลีรหัสผ่านปัจจุบัน',
+    lkTurnOn: 'เปิดใช้ล็อกแอป', lkShort: 'ใช้อย่างน้อย 6 ตัวอักษร', lkMismatch: 'สองช่องไม่ตรงกัน',
+    lkRecTitle: 'รหัสกู้คืนของคุณ', lkRecWarn: 'จดรหัสนี้ลงกระดาษและเก็บไว้ในที่ปลอดภัย ไม่ควรเก็บในโทรศัพท์เครื่องนี้ เป็นทางเดียวที่จะเปิดข้อมูลได้หากลืม PIN รหัสนี้จะแสดงเพียงครั้งเดียว',
+    lkRecSaved: 'ฉันจดไว้แล้ว', lkRecGo: 'เข้ารหัสข้อมูลของฉันเลย',
+    lkWorking: 'กำลังเข้ารหัส… โปรดเปิดหน้านี้ค้างไว้ {n}%', lkWorkingOff: 'กำลังถอดรหัส… โปรดเปิดหน้านี้ค้างไว้ {n}%', lkFinishing: 'กำลังเข้ารหัสให้เสร็จ… {n}%',
+    lkDone: 'เปิดล็อกแอปแล้ว ข้อมูลในเครื่องนี้ถูกเข้ารหัสแล้ว', lkOffDone: 'ปิดล็อกแอปแล้ว ข้อมูลไม่ได้ถูกเข้ารหัสอีกต่อไป',
+    lkLockNow: 'ล็อกเดี๋ยวนี้', lkChange: 'เปลี่ยน PIN หรือวลีรหัสผ่าน', lkChangeGo: 'เปลี่ยน', lkNewRec: 'สร้างรหัสกู้คืนใหม่', lkNewRecGo: 'สร้างรหัสใหม่', lkTurnOff: 'ปิดล็อกแอป', lkOffGo: 'ปิดล็อก',
+    lkWrong: 'ไม่ถูกต้อง', lkChanged: 'เปลี่ยนแล้ว', lkAuto: 'ล็อกอัตโนมัติหลังจาก', lkAutoNever: 'เฉพาะเมื่อปิดแอป', lkMin: '{n} นาที', lkMin1: '1 นาที',
+    lkBackupNote: 'ล็อกแอปไม่ครอบคลุมไฟล์สำรอง ควรตั้งรหัสผ่านให้ไฟล์สำรองเมื่อสำรองข้อมูล',
+    lkLocked: 'ProfileVault ถูกล็อกอยู่', lkEnter: 'PIN หรือวลีรหัสผ่าน', lkUnlock: 'ปลดล็อก', lkWait: 'ลองหลายครั้งเกินไป โปรดรอ {n} วินาที', lkBadPin: 'PIN หรือวลีรหัสผ่านไม่ถูกต้อง',
+    lkForgot: 'ลืมรหัส?', lkRecUse: 'ใช้รหัสกู้คืนของฉัน', lkRecInput: 'รหัสกู้คืน', lkRecNewPin: 'PIN หรือวลีรหัสผ่านใหม่', lkRecOk: 'ปลดล็อกด้วยรหัสกู้คืน', lkRecBad: 'รหัสกู้คืนไม่ถูกต้อง',
+    lkEraseTitle: 'ลบข้อมูลในเครื่องนี้และเริ่มใหม่', lkEraseNote: 'จะลบข้อมูลทั้งหมดในเบราว์เซอร์นี้อย่างถาวร จากนั้นกู้คืนจากไฟล์สำรองได้ พิมพ์ ERASE เพื่อยืนยัน', lkEraseGo: 'ลบทั้งหมด',
+    lkLockedErr: 'แอปถูกล็อกอยู่ โปรดปลดล็อกแล้วลองอีกครั้ง', lkCorrupt: 'ถอดรหัสรายการนี้ไม่ได้'
+  });
+
+  async function loadLockMeta() { var db = await openDb(); vault.meta = (await reqP(db.transaction('workspace').objectStore('workspace').get('lock'))) || null; return vault.meta; }
+  async function saveLockMeta(m) { var db = await openDb(), tx = db.transaction('workspace', 'readwrite'); tx.objectStore('workspace').put(m); await txDone(tx); vault.meta = m; }
+  async function dropLockMeta() { var db = await openDb(), tx = db.transaction('workspace', 'readwrite'); tx.objectStore('workspace').delete('lock'); await txDone(tx); vault.meta = null; }
+  async function kekFrom(secret, salt, iter) {
+    var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['wrapKey', 'unwrapKey']);
+  }
+  async function wrapDek(dek, kek) { var iv = rnd(12), w = await crypto.subtle.wrapKey('raw', dek, kek, { name: 'AES-GCM', iv: iv }); return { iv: toB64(iv), w: toB64(w) }; }
+  async function unwrapDek(w, kek, extractable) { return crypto.subtle.unwrapKey('raw', fromB64(w.w), kek, { name: 'AES-GCM', iv: fromB64(w.iv) }, { name: 'AES-GCM', length: 256 }, !!extractable, ['encrypt', 'decrypt']); }
+  function newRecoveryCode() { var A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567', b = rnd(20), x = ''; for (var i = 0; i < 20; i++) x += A[b[i] % 32]; return x.replace(/(.{4})(?=.)/g, '$1-'); }
+  function normRec(x) { return String(x || '').toUpperCase().replace(/[^A-Z2-7]/g, ''); }
+  async function lkBuild(pin) {
+    var dek = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']), salt = rnd(16), rsalt = rnd(16), rec = newRecoveryCode();
+    var kek = await kekFrom(pin, salt, LOCK_ITER), rkek = await kekFrom(normRec(rec), rsalt, REC_ITER), w = await wrapDek(dek, kek), rw = await wrapDek(dek, rkek);
+    var meta = { id: 'lock', state: 'migrating-on', iter: LOCK_ITER, salt: toB64(salt), wiv: w.iv, wrap: w.w, recIter: REC_ITER, recSalt: toB64(rsalt), rwiv: rw.iv, rwrap: rw.w, autoMin: 5, fails: 0, nextTry: '', createdAt: nowIso() };
+    return { meta: meta, session: await unwrapDek(w, kek, false), rec: rec };
+  }
+  async function lkUnlock(pin) {
+    var m = vault.meta, wait = m.nextTry ? Date.parse(m.nextTry) - Date.now() : 0;
+    if (wait > 0) return { ok: false, wait: Math.ceil(wait / 1000) };
+    try { vault.key = await unwrapDek({ iv: m.wiv, w: m.wrap }, await kekFrom(pin, fromB64(m.salt), m.iter), false); }
+    catch (e) {
+      var f = (m.fails || 0) + 1, delay = f >= 5 ? Math.min(900, 15 * Math.pow(2, f - 5)) : 0;
+      await saveLockMeta(Object.assign({}, m, { fails: f, nextTry: delay ? new Date(Date.now() + delay * 1000).toISOString() : '' }));
+      return { ok: false, fails: f, wait: delay };
+    }
+    if (m.fails) await saveLockMeta(Object.assign({}, m, { fails: 0, nextTry: '' }));
+    return { ok: true };
+  }
+  async function lkDekWithPin(pin) { var m = vault.meta; try { return await unwrapDek({ iv: m.wiv, w: m.wrap }, await kekFrom(pin, fromB64(m.salt), m.iter), true); } catch (e) { return null; } }
+  async function lkSetPin(dek, pin) {
+    var salt = rnd(16), kek = await kekFrom(pin, salt, LOCK_ITER), w = await wrapDek(dek, kek);
+    await saveLockMeta(Object.assign({}, vault.meta, { iter: LOCK_ITER, salt: toB64(salt), wiv: w.iv, wrap: w.w, fails: 0, nextTry: '' }));
+    return unwrapDek(w, kek, false);
+  }
+  async function lkRecover(code, newPin) {
+    var m = vault.meta, dek;
+    try { dek = await unwrapDek({ iv: m.rwiv, w: m.rwrap }, await kekFrom(normRec(code), fromB64(m.recSalt), m.recIter), true); } catch (e) { return false; }
+    vault.key = await lkSetPin(dek, newPin); return true;
+  }
+  async function lkNewRecovery(pin) {
+    var dek = await lkDekWithPin(pin); if (!dek) return null;
+    var code = newRecoveryCode(), salt = rnd(16), w = await wrapDek(dek, await kekFrom(normRec(code), salt, REC_ITER));
+    await saveLockMeta(Object.assign({}, vault.meta, { recIter: REC_ITER, recSalt: toB64(salt), rwiv: w.iv, rwrap: w.w }));
+    return code;
+  }
+  async function migrateStores(toEnc, say) {
+    var db = await openDb(), keys = await reqP(db.transaction('blobs').objectStore('blobs').getAllKeys()), total = ENC_STORES.length + keys.length + 1, n = 0;
+    function tick() { n++; if (say) say(Math.round(100 * n / total)); }
+    for (var i = 0; i < ENC_STORES.length; i++) {
+      var st = ENC_STORES[i], rows = await reqP(db.transaction(st).objectStore(st).getAll()), puts = [];
+      for (var j = 0; j < rows.length; j++) {
+        if (toEnc && !rows[j].__e) puts.push(await sealRow(st, rows[j]));
+        else if (!toEnc && rows[j].__e) puts.push(await openRow(st, rows[j]));
+      }
+      if (puts.length) { var tx = db.transaction(st, 'readwrite'); puts.forEach(function (p) { tx.objectStore(st).put(p); }); await txDone(tx); }
+      tick();
+    }
+    for (var k = 0; k < keys.length; k++) {
+      var r = await reqP(db.transaction('blobs').objectStore('blobs').get(keys[k])), row = null;
+      if (r && toEnc && !r.__e) row = await sealBlob(r.id, r.blob, r.type);
+      else if (r && !toEnc && r.__e) { var b = await openBlob(r); row = { id: r.id, blob: b, size: b.size, type: b.type, createdAt: nowIso() }; }
+      if (row) { var tb = db.transaction('blobs', 'readwrite'); tb.objectStore('blobs').put(row); await txDone(tb); }
+      tick();
+    }
+    var sn = await snap.peek(), nr = null;
+    if (sn && toEnc && !sn.vk) nr = Object.assign({}, sn, { blob: await encryptBlob(sn.blob, null, vault.key), vk: true });
+    else if (sn && !toEnc && sn.vk) { nr = Object.assign({}, sn, { blob: await decryptBlob(sn.blob, null, vault.key) }); delete nr.vk; }
+    if (nr) { var ts = db.transaction('snapshots', 'readwrite'); ts.objectStore('snapshots').put(nr); await txDone(ts); }
+    tick();
+  }
+  async function lkFinish(say) {
+    var m = vault.meta, toEnc = m.state === 'migrating-on';
+    await migrateStores(toEnc, say);
+    if (toEnc) await saveLockMeta(Object.assign({}, m, { state: 'on' })); else { await dropLockMeta(); vault.key = null; }
+  }
+  async function eraseDevice() {
+    try { var db = await openDb(); db.close(); } catch (e) { /* ignore */ }
+    dbPromise = null;
+    await new Promise(function (res) { var r = indexedDB.deleteDatabase(DB_NAME); r.onsuccess = r.onerror = r.onblocked = function () { res(); }; });
+    try { localStorage.removeItem('pv_a2hs_hide'); } catch (e) { /* ignore */ }
+    vault.meta = null; vault.key = null; hideLock();
+    try { location.reload(); } catch (e) { /* ignore */ }
+  }
+
+  // Lock screen
+  var lastAct = Date.now(), hiddenAt = 0;
+  function lockHtml() {
+    return '<div class="lockBox"><h1>' + esc(t('lkLocked')) + '</h1>' +
+      '<div class="fld"><label class="lbl" for="lkPin">' + esc(t('lkEnter')) + '</label><input id="lkPin" type="password" class="input" autocomplete="current-password" autocapitalize="off" autocorrect="off"></div>' +
+      '<button class="btn" data-action="lk-unlock">' + esc(t('lkUnlock')) + '</button><p id="lkMsg" class="msg" aria-live="polite" style="margin-top:10px"></p>' +
+      '<p style="margin-top:18px"><button class="btn ghost sm" data-action="lk-forgot">' + esc(t('lkForgot')) + '</button></p>' +
+      '<div id="lkForgot" hidden><div class="card"><h2>' + esc(t('lkRecUse')) + '</h2>' +
+        '<div class="fld"><label class="lbl" for="lkRec">' + esc(t('lkRecInput')) + '</label><input id="lkRec" class="input" autocomplete="off" autocapitalize="characters" autocorrect="off"></div>' +
+        '<div class="fld"><label class="lbl" for="lkRecPin">' + esc(t('lkRecNewPin')) + '</label><input id="lkRecPin" type="password" class="input" autocomplete="new-password"></div>' +
+        '<button class="btn" data-action="lk-rec-go">' + esc(t('lkRecOk')) + '</button><p id="lkRecMsg" class="msg" style="margin-top:10px"></p></div>' +
+      '<div class="card"><h2>' + esc(t('lkEraseTitle')) + '</h2><p class="sub">' + esc(t('lkEraseNote')) + '</p>' +
+        '<div class="fld"><input id="lkErase" class="input" autocomplete="off" autocapitalize="characters" aria-label="ERASE"></div>' +
+        '<button class="btn danger" data-action="lk-erase-go">' + esc(t('lkEraseGo')) + '</button></div></div></div>';
+  }
+  function showLock() {
+    var el = document.getElementById('lockScreen');
+    if (!el) { el = document.createElement('div'); el.id = 'lockScreen'; el.className = 'lockScreen'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); el.innerHTML = lockHtml(); }
+    Array.prototype.forEach.call(document.body.children, function (c) { if (c !== el) c.setAttribute('inert', ''); });
+    var inp = document.getElementById('lkPin'); if (inp) setTimeout(function () { inp.focus(); }, 60);
+  }
+  function hideLock() {
+    var el = document.getElementById('lockScreen'); if (el) el.remove();
+    Array.prototype.forEach.call(document.body.children, function (c) { c.removeAttribute('inert'); });
+  }
+  function lockNow() { if (!vEnabled()) return; vault.key = null; var el = document.getElementById('lockScreen'); if (el) el.remove(); showLock(); }
+  async function lkAfterUnlock() {
+    var msg = q('lkMsg');
+    if (vault.meta.state !== 'on') {
+      try { await lkFinish(function (p) { if (msg) msg.textContent = fillT(t('lkFinishing'), { n: p }); }); }
+      catch (e) { if (msg) msg.textContent = errMsg(e); return; }
+    }
+    hideLock(); lastAct = Date.now(); render(); storageCheck();
+  }
+  async function lkSubmit(btn) {
+    var inp = q('lkPin'), msg = q('lkMsg'); if (!inp || !inp.value) return;
+    btn.disabled = true; msg.textContent = '…';
+    var r = await lkUnlock(inp.value); btn.disabled = false;
+    if (!r.ok) { msg.textContent = r.wait ? fillT(t('lkWait'), { n: r.wait }) : t('lkBadPin'); inp.value = ''; return; }
+    inp.value = ''; await lkAfterUnlock();
+  }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'lkPin') { var b = document.querySelector('[data-action="lk-unlock"]'); if (b) lkSubmit(b); } });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) { document.addEventListener(ev, function () { lastAct = Date.now(); }, { passive: true }); });
+  setInterval(function () { if (vault.key && vault.meta && vault.meta.autoMin > 0 && Date.now() - lastAct > vault.meta.autoMin * 60000) lockNow(); }, 10000);
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (vault.key && vault.meta && vault.meta.autoMin > 0 && hiddenAt && Date.now() - hiddenAt > vault.meta.autoMin * 60000) lockNow();
+  });
+
+  // Settings card
+  var lkPending = null;
+  function lockCard() {
+    var m = vault.meta, on = !!m && m.state === 'on';
+    var h = '<div class="card"><h2>' + esc(t('lkTitle')) + ' <span class="pill ' + (on ? 'ok' : '') + '">' + esc(t(on ? 'lkOn' : 'lkOff')) + '</span></h2>';
+    if (!on) {
+      return h + '<p>' + esc(t('lkIntro')) + '</p><p class="sub">' + esc(t('lkLimits')) + '</p>' +
+        '<div class="fld"><label class="lbl" for="lkNew">' + esc(t('lkNew')) + '</label><input id="lkNew" type="password" class="input" autocomplete="new-password"></div>' +
+        '<div class="fld"><label class="lbl" for="lkNew2">' + esc(t('lkNew2')) + '</label><input id="lkNew2" type="password" class="input" autocomplete="new-password"></div>' +
+        '<button class="btn" data-action="lk-setup">' + esc(t('lkTurnOn')) + '</button><div id="lkOut" aria-live="polite" style="margin-top:10px"></div></div>';
+    }
+    var opts = [1, 5, 15, 30, 0].map(function (n) { return '<option value="' + n + '"' + (m.autoMin === n ? ' selected' : '') + '>' + esc(n === 0 ? t('lkAutoNever') : n === 1 ? t('lkMin1') : fillT(t('lkMin'), { n: n })) + '</option>'; }).join('');
+    return h + '<p class="sub">' + esc(t('lkBackupNote')) + '</p>' +
+      '<div class="fld"><label class="lbl" for="lkAuto">' + esc(t('lkAuto')) + '</label><select id="lkAuto" class="input">' + opts + '</select></div>' +
+      '<div class="actions"><button class="btn" data-action="lk-now">' + esc(t('lkLockNow')) + '</button><button class="btn ghost" data-action="lk-change">' + esc(t('lkChange')) + '</button>' +
+      '<button class="btn ghost" data-action="lk-newrec">' + esc(t('lkNewRec')) + '</button><button class="btn ghost" data-action="lk-off">' + esc(t('lkTurnOff')) + '</button></div>' +
+      '<div id="lkOut" aria-live="polite" style="margin-top:12px"></div></div>';
+  }
+  function lkField(id, lbl, auto) { return '<div class="fld"><label class="lbl" for="' + id + '">' + esc(t(lbl)) + '</label><input id="' + id + '" type="password" class="input" autocomplete="' + (auto || 'off') + '"></div>'; }
+  async function lkAction(a, btn) {
+    var out = q('lkOut'); if (!out && a.indexOf('lk-rec') !== 0) return;
+    var pin = (q('lkNew') || {}).value || '', pin2 = (q('lkNew2') || {}).value || '', old = (q('lkOld') || {}).value || '';
+    if (a === 'lk-now') { lockNow(); return; }
+    if (a === 'lk-change') { out.innerHTML = lkField('lkOld', 'lkOldLbl', 'current-password') + lkField('lkNew', 'lkNew', 'new-password') + lkField('lkNew2', 'lkNew2', 'new-password') + '<button class="btn" data-action="lk-change-go">' + esc(t('lkChangeGo')) + '</button><p id="lkMsg2" class="msg"></p>'; return; }
+    if (a === 'lk-newrec') { out.innerHTML = lkField('lkOld', 'lkOldLbl', 'current-password') + '<button class="btn" data-action="lk-newrec-go">' + esc(t('lkNewRecGo')) + '</button><p id="lkMsg2" class="msg"></p>'; return; }
+    if (a === 'lk-off') { out.innerHTML = lkField('lkOld', 'lkOldLbl', 'current-password') + '<button class="btn danger" data-action="lk-off-go">' + esc(t('lkOffGo')) + '</button><p id="lkMsg2" class="msg"></p>'; return; }
+    var m2 = q('lkMsg2');
+    if (a === 'lk-setup') {
+      if (pin.length < 6) { out.innerHTML = warnP(t('lkShort')); return; }
+      if (pin !== pin2) { out.innerHTML = warnP(t('lkMismatch')); return; }
+      btn.disabled = true; out.innerHTML = '<p class="sub">…</p>';
+      lkPending = await lkBuild(pin); btn.disabled = false;
+      out.innerHTML = '<h3>' + esc(t('lkRecTitle')) + '</h3><p class="msg">' + esc(t('lkRecWarn')) + '</p><p id="lkRecCode" style="font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.06em;word-break:break-all"><b>' + esc(lkPending.rec) + '</b></p>' +
+        '<label class="chk"><input type="checkbox" id="lkSaved"> ' + esc(t('lkRecSaved')) + '</label><button class="btn" id="lkSetupGo" data-action="lk-setup-go" disabled>' + esc(t('lkRecGo')) + '</button>';
+      return;
+    }
+    if (a === 'lk-setup-go') {
+      if (!lkPending) return; btn.disabled = true;
+      try {
+        await saveLockMeta(lkPending.meta); vault.key = lkPending.session; lkPending = null;
+        await lkFinish(function (p) { out.innerHTML = '<p class="sub">' + esc(fillT(t('lkWorking'), { n: p })) + '</p>'; });
+        lastAct = Date.now(); var c = q('lkCardBox'); if (c) c.innerHTML = lockCard();
+        var o1 = q('lkOut'); if (o1) o1.innerHTML = '<p><span class="pill ok">' + esc(t('lkDone')) + '</span></p>'; storageCheck();
+      } catch (e) { out.innerHTML = warnP(errMsg(e)); btn.disabled = false; }
+      return;
+    }
+    if (a === 'lk-change-go') {
+      if (pin.length < 6) { m2.textContent = t('lkShort'); return; }
+      if (pin !== pin2) { m2.textContent = t('lkMismatch'); return; }
+      btn.disabled = true; var dek = await lkDekWithPin(old); btn.disabled = false;
+      if (!dek) { m2.textContent = t('lkWrong'); return; }
+      vault.key = await lkSetPin(dek, pin); out.innerHTML = '<p><span class="pill ok">' + esc(t('lkChanged')) + '</span></p>'; return;
+    }
+    if (a === 'lk-newrec-go') {
+      btn.disabled = true; var code = await lkNewRecovery(old); btn.disabled = false;
+      if (!code) { m2.textContent = t('lkWrong'); return; }
+      out.innerHTML = '<h3>' + esc(t('lkRecTitle')) + '</h3><p class="msg">' + esc(t('lkRecWarn')) + '</p><p id="lkRecCode" style="font-family:ui-monospace,Menlo,monospace;font-size:20px;letter-spacing:.06em;word-break:break-all"><b>' + esc(code) + '</b></p>'; return;
+    }
+    if (a === 'lk-off-go') {
+      btn.disabled = true; var d2 = await lkDekWithPin(old);
+      if (!d2) { btn.disabled = false; m2.textContent = t('lkWrong'); return; }
+      try {
+        await saveLockMeta(Object.assign({}, vault.meta, { state: 'migrating-off' }));
+        await lkFinish(function (p) { out.innerHTML = '<p class="sub">' + esc(fillT(t('lkWorkingOff'), { n: p })) + '</p>'; });
+        var c2 = q('lkCardBox'); if (c2) c2.innerHTML = lockCard();
+        var o2 = q('lkOut'); if (o2) o2.innerHTML = '<p><span class="pill ok">' + esc(t('lkOffDone')) + '</span></p>';
+      } catch (e) { out.innerHTML = warnP(errMsg(e)); btn.disabled = false; }
+    }
+  }
+
   var ckFile = null;
   async function quickBackup(btn) {
     Array.prototype.forEach.call(document.querySelectorAll('.qbOut'), function (x) { x.innerHTML = ''; });
@@ -861,6 +1127,52 @@
     if (store === 'recordDocs' && (!o.recordId || !o.documentId)) throw new Error('recordId and documentId are required');
   }
 
+
+  // ---------- App lock: encryption at rest (v1.9) ----------
+  // Every row of the main stores is sealed as {id, personId?, __e, iv, ct} (AES-GCM, key bound to store+id). Files are sealed the same way.
+  // The data key is random; it is stored only wrapped by a key made from the PIN/passphrase and a second wrap made from the recovery code.
+  var LOCK_ITER = 600000, REC_ITER = 200000;
+  var ENC_STORES = ['persons', 'photos', 'contacts', 'records', 'documents', 'recordDocs', 'tags', 'resumeProfiles', 'generated'];
+  var vault = { meta: null, key: null };
+  function vEnabled() { return !!(vault.meta && vault.meta.state); }
+  function vEncWrites() { return !!vault.meta && (vault.meta.state === 'on' || vault.meta.state === 'migrating-on'); }
+  function lockedError() { var e = new Error(t('lkLockedErr')); e.name = 'LOCKED'; return e; }
+  function rnd(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+  function toB64(buf) { var b = buf instanceof Uint8Array ? buf : new Uint8Array(buf), x = ''; for (var i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(x); }
+  function fromB64(str) { var x = atob(str), b = new Uint8Array(x.length); for (var i = 0; i < x.length; i++) b[i] = x.charCodeAt(i); return b; }
+  function aadOf(store, id) { return new TextEncoder().encode(store + '/' + id); }
+  async function sealRow(store, o) {
+    if (!vault.key) throw lockedError();
+    var iv = rnd(12), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: aadOf(store, o.id) }, vault.key, new TextEncoder().encode(JSON.stringify(o)));
+    var r = { id: o.id, __e: 1, iv: iv, ct: new Uint8Array(ct) };
+    if (o.personId) r.personId = o.personId;
+    return r;
+  }
+  async function openRow(store, r) {
+    if (!r || !r.__e) return r;
+    if (!vault.key) throw lockedError();
+    var pt;
+    try { pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.iv, additionalData: aadOf(store, r.id) }, vault.key, r.ct); } catch (e) { throw new Error(t('lkCorrupt')); }
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+  async function encRow(store, o) { return vEncWrites() ? sealRow(store, o) : o; }
+  async function decRow(store, r) { return r && r.__e ? openRow(store, r) : r; }
+  async function sealBlob(id, blob, type) {
+    if (!vault.key) throw lockedError();
+    var iv = rnd(12), head = new TextEncoder().encode(JSON.stringify({ type: type || blob.type || '' })), bytes = new Uint8Array(await blob.arrayBuffer());
+    var pt = new Uint8Array(4 + head.length + bytes.length); new DataView(pt.buffer).setUint32(0, head.length); pt.set(head, 4); pt.set(bytes, 4 + head.length);
+    var ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: aadOf('blobs', id) }, vault.key, pt);
+    return { id: id, __e: 1, iv: iv, ct: new Uint8Array(ct) };
+  }
+  async function openBlob(r) {
+    if (!vault.key) throw lockedError();
+    var pt;
+    try { pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: r.iv, additionalData: aadOf('blobs', r.id) }, vault.key, r.ct); } catch (e) { throw new Error(t('lkCorrupt')); }
+    var hl = new DataView(pt).getUint32(0), head = JSON.parse(new TextDecoder().decode(new Uint8Array(pt, 4, hl)));
+    return new Blob([new Uint8Array(pt, 4 + hl)], { type: head.type || '' });
+  }
+  async function blobRow(id, blob, type) { return vEncWrites() ? sealBlob(id, blob, type) : { id: id, blob: blob, size: blob.size, type: type || blob.type, createdAt: nowIso() }; }
+
   var repo = {
     create: async function (store, data) {
       if (!STORES[store]) throw new Error('Unknown store: ' + store);
@@ -868,37 +1180,38 @@
       var o = Object.assign({}, data, { id: data.id || uuid(), createdAt: data.createdAt || now, updatedAt: now, deletedAt: null });
       if (PRIVACY_STORES.indexOf(store) >= 0) o.privacy = o.privacy || 'private';
       validate(store, o);
-      var scoped = PERSON_SCOPED.indexOf(store) >= 0;
-      var tx = db.transaction(scoped ? [store, 'persons'] : [store], 'readwrite');
-      if (scoped) {
-        var p = await reqP(tx.objectStore('persons').get(o.personId));
+      if (PERSON_SCOPED.indexOf(store) >= 0) {
+        var p = await decRow('persons', await reqP(db.transaction('persons').objectStore('persons').get(o.personId)));
         if (!p || p.deletedAt) throw new Error('Person not found');
       }
-      tx.objectStore(store).add(o);
+      var row = await encRow(store, o), tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).add(row);
       await txDone(tx);
       return o;
     },
     get: async function (store, id) {
       var db = await openDb();
-      return (await reqP(db.transaction(store).objectStore(store).get(id))) || null;
+      return (await decRow(store, await reqP(db.transaction(store).objectStore(store).get(id)))) || null;
     },
     list: async function (store, opts) {
       opts = opts || {};
       var db = await openDb(), os = db.transaction(store).objectStore(store);
-      var items = opts.personId ? await reqP(os.index('personId').getAll(opts.personId)) : await reqP(os.getAll());
+      var rows = opts.personId ? await reqP(os.index('personId').getAll(opts.personId)) : await reqP(os.getAll()), items = [];
+      for (var i = 0; i < rows.length; i++) items.push(await decRow(store, rows[i]));
       return items.filter(function (x) {
         return (opts.includeDeleted || !x.deletedAt) && (!opts.type || x.type === opts.type);
       });
     },
     update: async function (store, id, patch) {
-      var db = await openDb(), tx = db.transaction(store, 'readwrite'), os = tx.objectStore(store);
-      var cur = await reqP(os.get(id));
+      var db = await openDb();
+      var cur = await decRow(store, await reqP(db.transaction(store).objectStore(store).get(id)));
       if (!cur) throw new Error('Record not found');
       var clean = Object.assign({}, patch);
       ['id', 'createdAt', 'personId'].forEach(function (k) { delete clean[k]; });
       var o = Object.assign({}, cur, clean, { updatedAt: nowIso() });
       validate(store, o);
-      os.put(o);
+      var row = await encRow(store, o), tx = db.transaction(store, 'readwrite');
+      tx.objectStore(store).put(row);
       await txDone(tx);
       return o;
     },
@@ -908,44 +1221,54 @@
     restore: async function (store, id) {
       return repo.update(store, id, { deletedAt: null, deletedVia: null });
     },
+    // Reads a person and everything that belongs to them (decrypted)
+    _scope: async function (personId) {
+      var db = await openDb(), p = await decRow('persons', await reqP(db.transaction('persons').objectStore('persons').get(personId)));
+      if (!p) throw new Error('Person not found');
+      var items = {};
+      for (var i = 0; i < PERSON_SCOPED.length; i++) {
+        var rows = await reqP(db.transaction(PERSON_SCOPED[i]).objectStore(PERSON_SCOPED[i]).index('personId').getAll(personId)); items[PERSON_SCOPED[i]] = [];
+        for (var j = 0; j < rows.length; j++) items[PERSON_SCOPED[i]].push(await decRow(PERSON_SCOPED[i], rows[j]));
+      }
+      return { p: p, items: items };
+    },
+    _write: async function (puts, deletes) {
+      var db = await openDb(), names = {};
+      puts.forEach(function (x) { names[x[0]] = 1; }); (deletes || []).forEach(function (x) { names[x[0]] = 1; });
+      var tx = db.transaction(Object.keys(names), 'readwrite');
+      puts.forEach(function (x) { tx.objectStore(x[0]).put(x[1]); });
+      (deletes || []).forEach(function (x) { tx.objectStore(x[0]).delete(x[1]); });
+      await txDone(tx);
+    },
     // Hides a person and everything that belongs to them (kept as tombstones so merges stay correct)
     softDeletePerson: async function (personId) {
-      var db = await openDb(), tx = db.transaction(PERSON_SCOPED.concat(['persons']), 'readwrite'), now = nowIso();
-      var p = await reqP(tx.objectStore('persons').get(personId));
-      if (!p) throw new Error('Person not found');
-      p.deletedAt = now; p.updatedAt = now; tx.objectStore('persons').put(p);
-      for (var i = 0; i < PERSON_SCOPED.length; i++) {
-        var os = tx.objectStore(PERSON_SCOPED[i]);
-        var items = await reqP(os.index('personId').getAll(personId));
-        items.forEach(function (it) { if (!it.deletedAt) { it.deletedAt = now; it.deletedVia = personId; it.updatedAt = now; os.put(it); } });
+      var sc = await repo._scope(personId), now = nowIso(), puts = [];
+      sc.p.deletedAt = now; sc.p.updatedAt = now; puts.push(['persons', await encRow('persons', sc.p)]);
+      for (var i = 0; i < PERSON_SCOPED.length; i++) for (var j = 0; j < sc.items[PERSON_SCOPED[i]].length; j++) {
+        var it = sc.items[PERSON_SCOPED[i]][j];
+        if (!it.deletedAt) { it.deletedAt = now; it.deletedVia = personId; it.updatedAt = now; puts.push([PERSON_SCOPED[i], await encRow(PERSON_SCOPED[i], it)]); }
       }
-      await txDone(tx);
+      await repo._write(puts);
     },
     // Brings back a person and only the items that were hidden together with them
     restorePerson: async function (personId) {
-      var db = await openDb(), tx = db.transaction(PERSON_SCOPED.concat(['persons']), 'readwrite'), now = nowIso();
-      var p = await reqP(tx.objectStore('persons').get(personId));
-      if (!p) throw new Error('Person not found');
-      p.deletedAt = null; p.updatedAt = now; tx.objectStore('persons').put(p);
-      for (var i = 0; i < PERSON_SCOPED.length; i++) {
-        var os = tx.objectStore(PERSON_SCOPED[i]);
-        var items = await reqP(os.index('personId').getAll(personId));
-        items.forEach(function (it) { if (it.deletedAt && it.deletedVia === personId) { it.deletedAt = null; it.deletedVia = null; it.updatedAt = now; os.put(it); } });
+      var sc = await repo._scope(personId), now = nowIso(), puts = [];
+      sc.p.deletedAt = null; sc.p.updatedAt = now; puts.push(['persons', await encRow('persons', sc.p)]);
+      for (var i = 0; i < PERSON_SCOPED.length; i++) for (var j = 0; j < sc.items[PERSON_SCOPED[i]].length; j++) {
+        var it = sc.items[PERSON_SCOPED[i]][j];
+        if (it.deletedAt && it.deletedVia === personId) { it.deletedAt = null; it.deletedVia = null; it.updatedAt = now; puts.push([PERSON_SCOPED[i], await encRow(PERSON_SCOPED[i], it)]); }
       }
-      await txDone(tx);
+      await repo._write(puts);
     },
     // Permanently erases a person, their records and their files (used for "delete forever")
     purgePerson: async function (personId) {
-      var db = await openDb(), tx = db.transaction(PERSON_SCOPED.concat(['persons', 'blobs']), 'readwrite');
-      var blobIds = [];
-      for (var i = 0; i < PERSON_SCOPED.length; i++) {
-        var os = tx.objectStore(PERSON_SCOPED[i]);
-        var items = await reqP(os.index('personId').getAll(personId));
-        items.forEach(function (it) { if (it.blobId) blobIds.push(it.blobId); os.delete(it.id); });
-      }
-      blobIds.forEach(function (b) { tx.objectStore('blobs').delete(b); });
-      tx.objectStore('persons').delete(personId);
-      await txDone(tx);
+      var sc = await repo._scope(personId), dels = [];
+      for (var i = 0; i < PERSON_SCOPED.length; i++) sc.items[PERSON_SCOPED[i]].forEach(function (it) {
+        if (it.blobId) dels.push(['blobs', it.blobId]);
+        dels.push([PERSON_SCOPED[i], it.id]);
+      });
+      dels.push(['persons', personId]);
+      await repo._write([], dels);
     }
   };
 
@@ -953,15 +1276,15 @@
   var storage = {
     local: {
       put: async function (blob) {
-        var db = await openDb(), id = uuid(), tx = db.transaction('blobs', 'readwrite');
-        tx.objectStore('blobs').add({ id: id, blob: blob, size: blob.size, type: blob.type, createdAt: nowIso() });
+        var db = await openDb(), id = uuid(), row = await blobRow(id, blob), tx = db.transaction('blobs', 'readwrite');
+        tx.objectStore('blobs').add(row);
         await txDone(tx);
         return id;
       },
       get: async function (id) {
         var db = await openDb();
         var r = await reqP(db.transaction('blobs').objectStore('blobs').get(id));
-        return r ? r.blob : null;
+        return r ? (r.__e ? openBlob(r) : r.blob) : null;
       },
       remove: async function (id) {
         var db = await openDb(), tx = db.transaction('blobs', 'readwrite');
@@ -1082,10 +1405,10 @@
   function chunkIv(base, i) { var iv = new Uint8Array(base), dv = new DataView(iv.buffer); dv.setUint32(8, (dv.getUint32(8) ^ i) >>> 0); return iv; }
   function chunkAad(i, total) { var b = new Uint8Array(8), dv = new DataView(b.buffer); dv.setUint32(0, i); dv.setUint32(4, total); return b; }
   async function isEncrypted(blob) { return new TextDecoder().decode(new Uint8Array(await blob.slice(0, 8).arrayBuffer())) === ENC_MAGIC; }
-  async function encryptBlob(blob, pass) {
-    var salt = crypto.getRandomValues(new Uint8Array(16)), base = crypto.getRandomValues(new Uint8Array(12)), key = await deriveKey(pass, salt, PBKDF2_ITER);
+  async function encryptBlob(blob, pass, rawKey) {
+    var salt = crypto.getRandomValues(new Uint8Array(16)), base = crypto.getRandomValues(new Uint8Array(12)), key = rawKey || await deriveKey(pass, salt, PBKDF2_ITER);
     var hdr = new Uint8Array(48), dv = new DataView(hdr.buffer);
-    hdr.set(new TextEncoder().encode(ENC_MAGIC), 0); hdr.set(salt, 8); hdr.set(base, 24); dv.setUint32(36, PBKDF2_ITER); dv.setUint32(40, CHUNK); dv.setUint32(44, blob.size);
+    hdr.set(new TextEncoder().encode(ENC_MAGIC), 0); hdr.set(salt, 8); hdr.set(base, 24); dv.setUint32(36, rawKey ? 0 : PBKDF2_ITER); dv.setUint32(40, CHUNK); dv.setUint32(44, blob.size);
     var parts = [hdr];
     for (var pos = 0, i = 0; pos < blob.size; pos += CHUNK, i++) {
       var plain = new Uint8Array(await blob.slice(pos, pos + CHUNK).arrayBuffer());
@@ -1093,11 +1416,11 @@
     }
     return new Blob(parts, { type: 'application/octet-stream' });
   }
-  async function decryptBlob(blob, pass) {
+  async function decryptBlob(blob, pass, rawKey) {
     var hdr = new Uint8Array(await blob.slice(0, 48).arrayBuffer()), dv = new DataView(hdr.buffer);
     var iter = dv.getUint32(36), csz = dv.getUint32(40), total = dv.getUint32(44), n = Math.ceil(total / csz);
     if (blob.size !== 48 + total + 16 * n) throw new Error('WRONG_PASS');
-    var key = await deriveKey(pass, hdr.slice(8, 24), iter), parts = [], pos = 48;
+    var key = rawKey || await deriveKey(pass, hdr.slice(8, 24), iter), parts = [], pos = 48;
     for (var i = 0; i < n; i++) {
       var plainLen = Math.min(csz, total - i * csz);
       try {
@@ -1110,11 +1433,18 @@
 
   var snap = {
     put: async function (blob, name) {
+      var row = { id: 'safety', blob: blob, name: name, size: blob.size, createdAt: nowIso() };
+      if (vEncWrites()) { row.blob = await encryptBlob(blob, null, vault.key); row.vk = true; }
       var db = await openDb(), tx = db.transaction('snapshots', 'readwrite');
-      tx.objectStore('snapshots').put({ id: 'safety', blob: blob, name: name, size: blob.size, createdAt: nowIso() });
+      tx.objectStore('snapshots').put(row);
       await txDone(tx);
     },
-    get: async function () { var db = await openDb(); return (await reqP(db.transaction('snapshots').objectStore('snapshots').get('safety'))) || null; },
+    peek: async function () { var db = await openDb(); return (await reqP(db.transaction('snapshots').objectStore('snapshots').get('safety'))) || null; },
+    get: async function () {
+      var r = await snap.peek();
+      if (r && r.vk) { if (!vault.key) throw lockedError(); r = Object.assign({}, r, { blob: await decryptBlob(r.blob, null, vault.key) }); }
+      return r;
+    },
     del: async function () { var db = await openDb(), tx = db.transaction('snapshots', 'readwrite'); tx.objectStore('snapshots').delete('safety'); await txDone(tx); }
   };
 
@@ -1182,7 +1512,7 @@
   }
   async function takeSafetySnapshot(say) {
     var st = await storageStatus();
-    if (st) { var old = await snap.get(), oldSz = old ? old.size : 0; if (st.free + oldSz < (st.usage - oldSz) * 1.1 + 10 * 1048576) throw new Error(t('errSnapSpace')); }
+    if (st) { var old = await snap.peek(), oldSz = old ? old.size : 0; if (st.free + oldSz < (st.usage - oldSz) * 1.1 + 10 * 1048576) throw new Error(t('errSnapSpace')); }
     var b = await createBackup({ ids: null, withFiles: true, say: say }); await snap.put(b.blob, b.name);
   }
   async function normalizePhotos() {
@@ -1203,28 +1533,33 @@
     }
     if (mode === 'replace') { say(t('bkBuilding')); await takeSafetySnapshot(say); }
     var local = mode === 'merge' ? await localIndex() : null, db = await openDb();
-    var tx = db.transaction(TABLES.concat(['blobs']), 'readwrite'), st = { added: 0, updated: 0, skipped: 0, files: 0 }, idMap = {};
+    var st = { added: 0, updated: 0, skipped: 0, files: 0 }, idMap = {}, bputs = [], rputs = [];
     function nid(o) { return o ? (idMap[o] = idMap[o] || uuid()) : o; }
-    if (mode === 'replace') TABLES.concat(['blobs']).forEach(function (n) { tx.objectStore(n).clear(); });
-    fileBlobs.forEach(function (fb) {
-      if (mode === 'merge' && local.blobs[fb.f.id]) return;
-      tx.objectStore('blobs').put({ id: mode === 'new' ? nid(fb.f.id) : fb.f.id, blob: fb.blob, size: fb.blob.size, type: fb.f.type || fb.blob.type, createdAt: nowIso() });
-      st.files++;
-    });
-    TABLES.forEach(function (k) {
-      (bk.data.tables[k] || []).forEach(function (x) {
-        var os = tx.objectStore(k);
-        if (mode === 'replace') { os.put(x); st.added++; return; }
-        if (mode === 'merge') {
+    for (var fi = 0; fi < fileBlobs.length; fi++) {
+      var fb = fileBlobs[fi];
+      if (mode === 'merge' && local.blobs[fb.f.id]) continue;
+      bputs.push(await blobRow(mode === 'new' ? nid(fb.f.id) : fb.f.id, fb.blob, fb.f.type || fb.blob.type)); st.files++;
+    }
+    for (var ti = 0; ti < TABLES.length; ti++) {
+      var k = TABLES[ti], xs = bk.data.tables[k] || [];
+      for (var xi = 0; xi < xs.length; xi++) {
+        var x = xs[xi], row = null;
+        if (mode === 'replace') { row = x; st.added++; }
+        else if (mode === 'merge') {
           var l = local.rows[k][x.id];
-          if (!l) { os.put(x); st.added++; } else if (x.updatedAt > l.updatedAt) { os.put(x); st.updated++; } else st.skipped++;
-          return;
+          if (!l) { row = x; st.added++; } else if (x.updatedAt > l.updatedAt) { row = x; st.updated++; } else st.skipped++;
+        } else {
+          row = Object.assign({}, x, { id: nid(x.id), updatedAt: nowIso() });
+          ['personId', 'recordId', 'documentId', 'blobId', 'deletedVia'].forEach(function (f) { if (x[f]) row[f] = nid(x[f]); });
+          st.added++;
         }
-        var c = Object.assign({}, x, { id: nid(x.id), updatedAt: nowIso() });
-        ['personId', 'recordId', 'documentId', 'blobId', 'deletedVia'].forEach(function (f) { if (x[f]) c[f] = nid(x[f]); });
-        os.put(c); st.added++;
-      });
-    });
+        if (row) rputs.push([k, await encRow(k, row)]);
+      }
+    }
+    var tx = db.transaction(TABLES.concat(['blobs']), 'readwrite');
+    if (mode === 'replace') TABLES.concat(['blobs']).forEach(function (n) { tx.objectStore(n).clear(); });
+    bputs.forEach(function (r) { tx.objectStore('blobs').put(r); });
+    rputs.forEach(function (r) { tx.objectStore(r[0]).put(r[1]); });
     await txDone(tx);
     if (mode === 'replace') await updateWorkspace({ activePersonId: null });
     await normalizePhotos();
@@ -1558,7 +1893,7 @@
       '<div class="fld" style="margin-top:10px"><label class="lbl" for="rbFrom">' + esc(t('rbFrom')) + '</label><input id="rbFrom" class="input" inputmode="numeric" maxlength="4" placeholder="2022" value="' + esc(d.filters.from) + '"></div>' +
       '<label class="chk"><input type="checkbox" id="rbHP"' + (d.filters.hidePrivate ? ' checked' : '') + '> ' + esc(t('rbHidePrivate')) + '</label>' +
       '<div class="fld" style="margin-top:10px"><label class="lbl" for="rbDS">' + esc(t('rbDateStyle')) + '</label><select id="rbDS" class="input"><option value="month"' + (d.dateStyle !== 'full' ? ' selected' : '') + '>' + esc(t('rbDSMonth')) + '</option><option value="full"' + (d.dateStyle === 'full' ? ' selected' : '') + '>' + esc(t('rbDSFull')) + '</option></select></div>' +
-      '<label class="chk"><input type="checkbox" id="rbDur"' + (d.showDuration ? ' checked' : '') + '> ' + esc(t('rbShowDur')) + '</label></div>';
+      '<label class="chk"><input type="checkbox" id="rbDur"' + (d.showDuration ? ' checked' : '') + '> ' + esc(t('rbShowDur')) + '</label><label class="chk"><input type="checkbox" id="rbBE"' + (d.showBE ? ' checked' : '') + '> ' + esc(t('rbShowBE')) + '</label></div>';
     var maxOpts = function (v) { return [0, 1, 2, 3, 4, 5, 6, 8, 10].map(function (n) { return '<option value="' + n + '"' + (v === n ? ' selected' : '') + '>' + (n ? n : esc(t('rbAll'))) + '</option>'; }).join(''); };
     d.sections.forEach(function (sec, i) {
       var items = secItems(sec.key);
@@ -1610,7 +1945,7 @@
     var parts = parseHash();
     if (parts[1] === 'snap') return snapView(parts[2]);
     var d = await activePerson(), p = d.active;
-    if (!p) return head(t('resume'), t('rbSub')) + '<div class="card empty"><div class="big">📄</div><p>' + esc(t('noPerson')) + '</p><a class="btn" href="#people/new">' + esc(t('addPerson')) + '</a></div>';
+    if (!p) return head(t('resume'), t('rbSub')) + '<div class="card empty"><div class="big"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg></div><p>' + esc(t('noPerson')) + '</p><a class="btn" href="#people/new">' + esc(t('addPerson')) + '</a></div>';
     var recs = await repo.list('records', { personId: p.id }), contacts = await repo.list('contacts', { personId: p.id }), photos = await repo.list('photos', { personId: p.id }), docs = await repo.list('documents', { personId: p.id });
     var presets = (await repo.list('resumeProfiles', { personId: p.id })).sort(function (a, b) { return a.name.localeCompare(b.name); });
     var snaps = (await repo.list('generated', { personId: p.id })).sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; }), urls = {}, tags = {};
@@ -1692,6 +2027,7 @@
     if (el.classList.contains('rbTag')) { d.filters.tags = Array.prototype.map.call(document.querySelectorAll('.rbTag:checked'), function (x) { return x.value; }); initResume(); return true; }
     if (el.id === 'rbFrom') { d.filters.from = /^\d{4}$/.test(el.value.trim()) ? el.value.trim() : ''; if (type === 'change') initResume(); else refreshPreview(); return true; }
     if (el.id === 'rbDS') { d.dateStyle = el.value === 'full' ? 'full' : 'month'; refreshPreview(); return true; }
+    if (el.id === 'rbBE') { d.showBE = el.checked; refreshPreview(); return true; }
     if (el.id === 'rbDur') { d.showDuration = el.checked; refreshPreview(); return true; }
     if (el.id === 'rbHP') { d.filters.hidePrivate = el.checked; initResume(); return true; }
     if (el.classList.contains('rbContact')) { var id = el.getAttribute('data-id'), i = d.contactIds.indexOf(id); if (el.checked && i < 0) d.contactIds.push(id); if (!el.checked && i >= 0) d.contactIds.splice(i, 1); refreshPreview(); return true; }
@@ -1708,7 +2044,7 @@
     d.list.forEach(function (x) { pm[x.id] = x; });
     var who = function (pid) { return multi && pm[pid] ? displayName(pm[pid]) : ''; }, addTags = function (l) { (l || []).forEach(function (g) { tags[g] = (tags[g] || 0) + 1; }); };
     d.list.forEach(function (x) {
-      idx.push({ kind: 'person', icon: '👤', pid: x.id, title: displayName(x), sub: otherName(x), href: '#people/' + x.id, tags: [], text: blobText([nm(x, 'en'), nm(x, 'th'), x.preferredName, x.title, x.titleTh, x.nationality, x.placeOfBirth, x.notes].concat(CUR_FIELDS.map(function (k) { var o = (x.current || {})[k]; return o ? (o.en || '') + ' ' + (o.th || '') : ''; }))) });
+      idx.push({ kind: 'person', icon: ICO.person, pid: x.id, title: displayName(x), sub: otherName(x), href: '#people/' + x.id, tags: [], text: blobText([nm(x, 'en'), nm(x, 'th'), x.preferredName, x.title, x.titleTh, x.nationality, x.placeOfBirth, x.notes].concat(CUR_FIELDS.map(function (k) { var o = (x.current || {})[k]; return o ? (o.en || '') + ' ' + (o.th || '') : ''; }))) });
     });
     (await repo.list('records')).filter(function (r) { return pm[r.personId]; }).forEach(function (r) {
       var ti = biv(r.title), og = biv(r.organization), ds = biv(r.description), def = TYPE_DEFS[r.type]; addTags(r.tags);
@@ -1721,7 +2057,7 @@
         tags: x.tags || [], priv: x.privacy !== 'public', text: blobText([x.fileName, x.description, (x.tags || []).join(' '), x.notes, x.source, tt(CAT_KEYS[x.category] || 'dcOther', 'en'), tt(CAT_KEYS[x.category] || 'dcOther', 'th')]) });
     });
     (await repo.list('contacts')).filter(function (c) { return pm[c.personId]; }).forEach(function (c) {
-      idx.push({ kind: 'contact', icon: '☎️', pid: c.personId, title: t(KIND_KEYS[c.kind]) + ': ' + contactText(c), sub: who(c.personId), href: '#people/' + c.personId, tags: [], priv: c.privacy !== 'public', text: blobText([tt(KIND_KEYS[c.kind], 'en'), tt(KIND_KEYS[c.kind], 'th'), contactText(c)]) });
+      idx.push({ kind: 'contact', icon: ICO.phone, pid: c.personId, title: t(KIND_KEYS[c.kind]) + ': ' + contactText(c), sub: who(c.personId), href: '#people/' + c.personId, tags: [], priv: c.privacy !== 'public', text: blobText([tt(KIND_KEYS[c.kind], 'en'), tt(KIND_KEYS[c.kind], 'th'), contactText(c)]) });
     });
     sr.tags = tags; sr.pid = d.active ? d.active.id : '';
     return { idx: idx, multi: multi };
@@ -1772,7 +2108,7 @@
       return '<a class="tl-item" href="#people/' + esc(p.id) + '/rec/' + r.type + '/' + esc(r.id) + '"><b>' + def.icon + ' ' + esc(bi(r.title)) + '</b>' + (r.privacy !== 'public' ? ' <span class="pill">' + esc(t('privLbl')) + '</span>' : '') +
         '<br><span class="sub" style="margin:0">' + esc([t(def.one), bi(r.organization), recRangeP(r)].filter(Boolean).join(' · ')) + '</span></a>';
     }, html = '', year = '';
-    dated.forEach(function (r) { var y = (r.startDate || r.endDate).slice(0, 4); if (y !== year) { year = y; html += '<div class="tl-year">' + y + '</div>'; } html += item(r); });
+    dated.forEach(function (r) { var y = (r.startDate || r.endDate).slice(0, 4); if (y !== year) { year = y; html += '<div class="tl-year">' + (lang === 'th' ? 'พ.ศ. ' + (+y + 543) + ' (' + y + ')' : y + ' / B.E. ' + (+y + 543)) + '</div>'; } html += item(r); });
     if (undated.length) html += '<div class="tl-year">' + esc(t('tlNoDate')) + '</div>' + undated.map(item).join('');
     var chips = '<button class="chip' + (types.length ? '' : ' on') + '" data-action="tl-type" data-type="">' + esc(t('tlAll')) + '</button>' + REC_TYPES.map(function (k) {
       return '<button class="chip' + (tl.types[k] ? ' on' : '') + '" data-action="tl-type" data-type="' + k + '">' + TYPE_DEFS[k].icon + ' ' + esc(t(TYPE_DEFS[k].label)) + '</button>'; }).join('');
@@ -1948,7 +2284,7 @@
     q('bkPeople').innerHTML = list.length ? list.map(function (x) {
       return '<label class="chk"><input type="checkbox" class="bkP" value="' + esc(x.id) + '" checked> ' + esc(displayName(x)) + '</label>';
     }).join('') : '<p class="sub">' + esc(t('bkNoPeople')) + '</p>';
-    var sn = await snap.get();
+    var sn = await snap.peek();
     q('snapBox').innerHTML = sn ? '<p>' + esc(fmtDate(sn.createdAt.slice(0, 10)) + ' · ' + fmtSize(sn.size)) + '</p><button class="btn ghost sm" data-action="snap-load">' + esc(t('snapLoad')) +
       '</button> <button class="btn ghost sm" data-action="snap-save">' + esc(t('snapSave')) + '</button> <button class="btn ghost sm" data-action="snap-delete">' + esc(t('snapDelete')) + '</button>' : '<p class="sub" style="margin:0">' + esc(t('snapNone')) + '</p>';
   }
@@ -2170,7 +2506,8 @@
   function fmtDate(iso, L2) {
     var m = iso.length === 7, d = new Date(iso + (iso.length === 10 ? 'T00:00:00Z' : (m ? '-01T00:00:00Z' : '')));
     if (isNaN(d)) return iso;
-    return d.toLocaleDateString((L2 || lang) === 'th' ? 'th-TH' : 'en-GB', m ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    var out = d.toLocaleDateString((L2 || lang) === 'th' ? 'th-TH' : 'en-GB', m ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+    return (L2 ? L2 === 'en' && rb && rb.draft && rb.draft.showBE : lang === 'en') ? out + ' (B.E. ' + (d.getUTCFullYear() + 543) + ')' : out;
   }
   async function activePerson() {
     var ws = await initWorkspace();
@@ -2247,7 +2584,7 @@
              '</b><span class="sub" style="margin:0">' + esc(otherName(x)) + '</span></span>' + (isA ? '<span class="pill ok">' + esc(t('activeLbl')) + '</span>' : '') + '</a>';
     }).join('');
     return head(t('people'), t('peopleSub')) + '<div class="toolbar"><a class="btn" href="#people/new">+ ' + esc(t('addPerson')) + '</a></div>' +
-      (items || '<div class="card empty"><div class="big">👥</div><p>' + esc(t('noPeopleYet')) + '</p></div>');
+      (items || '<div class="card empty"><div class="big"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></svg></div><p>' + esc(t('noPeopleYet')) + '</p></div>');
   }
 
   // ---------- Records (one form engine for every record type) ----------
@@ -2265,59 +2602,59 @@
                 llevel: ['Native', 'Fluent', 'Advanced', 'Intermediate', 'Basic'] };
   var TAGS = { n: 'tags', k: 'tags', l: 'fTags' }, DESC = { n: 'description', k: 'bita', l: 'fDesc' };
   var TYPE_DEFS = {
-    education: { icon: '🎓', label: 'tEducation', one: 'sEducation', fields: [
+    education: { icon: ICO.edu, label: 'tEducation', one: 'sEducation', fields: [
       { n: 'title', k: 'bi', l: 'fQualification', p: 'degree' }, { n: 'organization', k: 'bi', l: 'fInstitution' },
       { n: 'data.field', k: 'text', l: 'fMajor' }, { n: 'data.country', k: 'text', l: 'fCountry' },
       { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
       { n: 'data.gpa', k: 'text', l: 'fGpa' }, { n: 'data.honors', k: 'pick', l: 'fHonors', o: 'honors' }, DESC, TAGS ] },
-    experience: { icon: '💼', label: 'tExperience', one: 'sExperience', fields: [
+    experience: { icon: ICO.work, label: 'tExperience', one: 'sExperience', fields: [
       { n: 'title', k: 'bi', l: 'fPosition' }, { n: 'organization', k: 'bi', l: 'fOrg' },
       { n: 'data.kind', k: 'select', l: 'fType', o: 'kind' }, { n: 'data.location', k: 'text', l: 'fLocation' },
       { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
       { n: 'data.teamSize', k: 'text', l: 'fTeamSize' }, { n: 'data.budget', k: 'text', l: 'fBudget' },
       { n: 'data.responsibilities', k: 'area', l: 'fResp' }, { n: 'data.achievements', k: 'area', l: 'fAchv' }, DESC, TAGS ] },
-    training: { icon: '📚', label: 'tTraining', one: 'sTraining', fields: [
+    training: { icon: ICO.book, label: 'tTraining', one: 'sTraining', fields: [
       { n: 'title', k: 'bi', l: 'fCourse' }, { n: 'organization', k: 'bi', l: 'fOrganizer' },
       { n: 'data.trainingType', k: 'select', l: 'fType', o: 'ttype' }, { n: 'data.location', k: 'text', l: 'fLocation' },
       { n: 'startDate', k: 'date', l: 'fStart' }, { n: 'endDate', k: 'date', l: 'fEnd' },
       { n: 'data.instructor', k: 'text', l: 'fInstructor' }, { n: 'data.hours', k: 'num', l: 'fHours' }, DESC, TAGS ] },
-    award: { icon: '🏆', label: 'tAward', one: 'sAward', fields: [
+    award: { icon: ICO.award, label: 'tAward', one: 'sAward', fields: [
       { n: 'title', k: 'bi', l: 'fAward' }, { n: 'organization', k: 'bi', l: 'fAwarding' },
       { n: 'startDate', k: 'date', l: 'fDate' }, { n: 'data.level', k: 'combo', l: 'fLevel', o: 'level' },
       { n: 'data.category', k: 'text', l: 'fCategory' }, { n: 'data.result', k: 'text', l: 'fResult' }, DESC, TAGS ] },
-    skill: { icon: '🛠️', label: 'tSkill', one: 'sSkill', fields: [
+    skill: { icon: ICO.skill, label: 'tSkill', one: 'sSkill', fields: [
       { n: 'title', k: 'bi', l: 'fSkill' }, { n: 'data.category', k: 'select', l: 'fCategory', o: 'scat' },
       { n: 'data.level', k: 'combo', l: 'fLevel', o: 'slevel' }, { n: 'data.years', k: 'num', l: 'fYears' }, DESC, TAGS ] },
-    project: { icon: '🔬', label: 'tProject', one: 'sProject', fields: [
+    project: { icon: ICO.project, label: 'tProject', one: 'sProject', fields: [
       { n: 'title', k: 'bi', l: 'fProject' }, { n: 'organization', k: 'bi', l: 'fOrg' }, { n: 'data.role', k: 'text', l: 'fRole' },
       { n: 'data.teamSize', k: 'text', l: 'fTeamSize' }, { n: 'data.budget', k: 'text', l: 'fBudget' },
       { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
       { n: 'data.objective', k: 'area', l: 'fObjective' }, { n: 'data.skillsUsed', k: 'text', l: 'fSkillsUsed' },
       { n: 'data.outcome', k: 'area', l: 'fOutcome' }, { n: 'data.links', k: 'text', l: 'fLinks' }, DESC, TAGS ] }
   };
-  TYPE_DEFS.language = { icon: '🗣️', label: 'tLanguage', one: 'sLanguage', fields: [
+  TYPE_DEFS.language = { icon: ICO.lang, label: 'tLanguage', one: 'sLanguage', fields: [
       { n: 'title', k: 'bi', l: 'fLanguage', p: 'lang' }, { n: 'data.level', k: 'pick', l: 'fOverall', o: 'prof' },
       { n: 'data.speaking', k: 'pick', l: 'fSpeaking', o: 'prof' }, { n: 'data.writing', k: 'pick', l: 'fWriting', o: 'prof' },
       { n: 'data.listening', k: 'pick', l: 'fListening', o: 'prof' }, { n: 'data.reading', k: 'pick', l: 'fReading', o: 'prof' },
       { n: 'data.test', k: 'text', l: 'fLangTest' }, TAGS ] };
-  TYPE_DEFS.activity = { icon: '🎯', label: 'tActivity', one: 'sActivity', fields: [
+  TYPE_DEFS.activity = { icon: ICO.activity, label: 'tActivity', one: 'sActivity', fields: [
       { n: 'title', k: 'bi', l: 'fActivity' }, { n: 'organization', k: 'bi', l: 'fActOrg' },
       { n: 'data.kind', k: 'select', l: 'fType', o: 'akind' }, { n: 'data.role', k: 'text', l: 'fRole' },
       { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' },
       { n: 'data.hours', k: 'num', l: 'fHours' }, DESC, TAGS ] };
-  TYPE_DEFS.publication = { icon: '📖', label: 'tPublication', one: 'sPublication', fields: [
+  TYPE_DEFS.publication = { icon: ICO.pub, label: 'tPublication', one: 'sPublication', fields: [
       { n: 'title', k: 'bi', l: 'fPubTitle' }, { n: 'organization', k: 'bi', l: 'fPublisher' },
       { n: 'data.pubType', k: 'select', l: 'fType', o: 'ptype' }, { n: 'startDate', k: 'month', l: 'fPubDate' },
       { n: 'data.authors', k: 'text', l: 'fAuthors' }, { n: 'data.links', k: 'text', l: 'fLinks' }, DESC, TAGS ] };
-  TYPE_DEFS.talk = { icon: '🎤', label: 'tTalk', one: 'sTalk', fields: [
+  TYPE_DEFS.talk = { icon: ICO.talk, label: 'tTalk', one: 'sTalk', fields: [
       { n: 'title', k: 'bi', l: 'fTalkTitle' }, { n: 'organization', k: 'bi', l: 'fEvent' },
       { n: 'data.talkType', k: 'select', l: 'fType', o: 'talk' }, { n: 'startDate', k: 'date', l: 'fDate' },
       { n: 'data.location', k: 'text', l: 'fLocation' }, { n: 'data.audience', k: 'text', l: 'fAudience' },
       { n: 'data.talkLang', k: 'text', l: 'fTalkLang' }, { n: 'data.links', k: 'text', l: 'fLinks' }, DESC, TAGS ] };
-  TYPE_DEFS.membership = { icon: '🤝', label: 'tMembership', one: 'sMembership', fields: [
+  TYPE_DEFS.membership = { icon: ICO.member, label: 'tMembership', one: 'sMembership', fields: [
       { n: 'title', k: 'bi', l: 'fMemberRole' }, { n: 'organization', k: 'bi', l: 'fMemberOrg' },
       { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' }, DESC, TAGS ] };
-  TYPE_DEFS.reference = { icon: '✉️', label: 'tReference', one: 'sReference', fields: [
+  TYPE_DEFS.reference = { icon: ICO.mail, label: 'tReference', one: 'sReference', fields: [
       { n: 'title', k: 'bi', l: 'fRefName' }, { n: 'organization', k: 'bi', l: 'fOrg' },
       { n: 'data.position', k: 'text', l: 'fRefPos' }, { n: 'data.relationship', k: 'text', l: 'fRelation' },
       { n: 'data.email', k: 'text', l: 'fRefEmail' }, { n: 'data.phone', k: 'text', l: 'fRefPhone' },
@@ -2474,7 +2811,7 @@
         '<button class="btn ghost sm" data-action="del-record" data-id="' + esc(r.id) + '">' + esc(t('del')) + '</button></span></div>' +
         ((r.tags || []).length ? '<div class="tagline">' + r.tags.map(function (g) { return '<span class="pill">#' + esc(g) + '</span>'; }).join('') + '</div>' : '') + '</div>';
     }).join('');
-    return back + head(def.icon + ' ' + t(def.label), displayName(p)) +
+    return back + head(t(def.label), displayName(p)).replace('<h1>', '<h1>' + def.icon + ' ') +
       '<div class="toolbar"><a class="btn" href="#people/' + esc(p.id) + '/rec/' + type + '/new">+ ' + esc(t('addNew')) + '</a></div>' +
       (cards || '<div class="card empty"><p>' + esc(t('noRecs')) + '</p></div>');
   }
@@ -2539,12 +2876,12 @@
   }
   function fileIcon(d) {
     var m = d.mimeType || '', e = extOf(d.fileName);
-    if (/^image\//.test(m)) return '🖼️';
-    if (m === 'application/pdf') return '📕';
-    if (/^(doc|docx|rtf)$/.test(e)) return '📝';
-    if (/^(xls|xlsx|csv)$/.test(e)) return '📊';
-    if (/^(ppt|pptx)$/.test(e)) return '📽️';
-    return e === 'txt' ? '📄' : '📎';
+    if (/^image\//.test(m)) return ICO.image;
+    if (m === 'application/pdf') return ICO.file;
+    if (/^(doc|docx|rtf)$/.test(e)) return ICO.file;
+    if (/^(xls|xlsx|csv)$/.test(e)) return ICO.file;
+    if (/^(ppt|pptx)$/.test(e)) return ICO.file;
+    return e === 'txt' ? ICO.file : ICO.file;
   }
   function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
   function expiryPill(d) {
@@ -2577,7 +2914,7 @@
     var parts = parseHash();
     if (parts[1]) return docDetail(parts[1]);
     var d = await activePerson(), p = d.active;
-    if (!p) return head(t('documents'), t('docsSub')) + '<div class="card empty"><div class="big">📁</div><p>' + esc(t('noPerson')) + '</p><a class="btn" href="#people/new">' + esc(t('addPerson')) + '</a></div>';
+    if (!p) return head(t('documents'), t('docsSub')) + '<div class="card empty"><div class="big"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></div><p>' + esc(t('noPerson')) + '</p><a class="btn" href="#people/new">' + esc(t('addPerson')) + '</a></div>';
     var docs = (await repo.list('documents', { personId: p.id })).sort(function (a, b) { return (b.date || '').localeCompare(a.date || '') || (a.createdAt < b.createdAt ? 1 : -1); });
     var n = {}; docs.forEach(function (x) { n[x.category] = (n[x.category] || 0) + 1; });
     var chips = '<button class="chip' + (docCat ? '' : ' on') + '" data-action="doc-cat" data-cat="">' + esc(t('allCats')) + ' ' + docs.length + '</button>' +
@@ -2598,7 +2935,7 @@
       '<input type="file" id="docInput" class="vh" multiple accept="' + ACCEPT + '" data-person="' + esc(p.id) + '" tabindex="-1">' +
       '<p id="docMsg" class="msg" aria-live="polite"></p></div>' +
       (docs.length ? '<div class="chips">' + chips + '</div><div class="fld"><input id="docQ" class="input" type="search" placeholder="' + esc(t('searchDocs')) + '" aria-label="' + esc(t('searchDocs')) + '"></div>' : '') +
-      (items || '<div class="card empty"><div class="big">📁</div><p>' + esc(t('noDocs')) + '</p></div>');
+      (items || '<div class="card empty"><div class="big"><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></div><p>' + esc(t('noDocs')) + '</p></div>');
   }
 
   async function previewHtml(doc, blob) {
@@ -2677,7 +3014,7 @@
   }
   async function docsCard(p) {
     var n = (await repo.list('documents', { personId: p.id })).length;
-    return '<div class="card"><div class="row" style="border:0;padding:0"><span>📁 ' + esc(t('documents')) + '</span><span><span class="pill">' + n + '</span> <button class="btn ghost sm" data-action="open-vault" data-id="' + esc(p.id) + '">' + esc(t('openVault')) + '</button></span></div></div>';
+    return '<div class="card"><div class="row" style="border:0;padding:0"><span>' + ICO.folder + ' ' + esc(t('documents')) + '</span><span><span class="pill">' + n + '</span> <button class="btn ghost sm" data-action="open-vault" data-id="' + esc(p.id) + '">' + esc(t('openVault')) + '</button></span></div></div>';
   }
 
   // ---------- Photos ----------
@@ -2916,13 +3253,54 @@
     for (var i = 0; i < stores.length; i++) {
       var items = (await repo.list(stores[i], { includeDeleted: true })).filter(function (x) { return x.deletedAt && !x.deletedVia && !gone[x.personId]; });
       items.forEach(function (x) {
-        var label = stores[i] === 'records' ? TYPE_DEFS[x.type].icon + ' ' + bi(x.title) : stores[i] === 'documents' ? '📁 ' + x.fileName :
-                    stores[i] === 'contacts' ? '☎️ ' + t(KIND_KEYS[x.kind]) + ' ' + contactText(x) : '🖼️ ' + t(PHOTO_LABELS[x.label] || 'pOther');
-        html += '<div class="row"><span>' + esc(label) + '</span><button class="btn ghost sm" data-action="restore-item" data-store="' + stores[i] + '" data-id="' + esc(x.id) + '">' + esc(t('restore')) + '</button></div>';
+        var mark = stores[i] === 'records' ? TYPE_DEFS[x.type].icon : ICO[stores[i] === 'documents' ? 'folder' : stores[i] === 'contacts' ? 'phone' : 'image'];
+        var label = stores[i] === 'records' ? bi(x.title) : stores[i] === 'documents' ? x.fileName :
+                    stores[i] === 'contacts' ? t(KIND_KEYS[x.kind]) + ' ' + contactText(x) : t(PHOTO_LABELS[x.label] || 'pOther');
+        html += '<div class="row"><span>' + mark + ' ' + esc(label) + '</span><button class="btn ghost sm" data-action="restore-item" data-store="' + stores[i] + '" data-id="' + esc(x.id) + '">' + esc(t('restore')) + '</button></div>';
       });
     }
     box.innerHTML = html || '<p class="sub" style="margin:0">' + esc(t('nothingDeleted')) + '</p>';
   }
+
+  var GINGHAM = { blue: ['Blue', 'ฟ้า', '126,163,230'], pink: ['Pink', 'ชมพู', '236,140,172'], purple: ['Purple', 'ม่วง', '165,140,226'], green: ['Green', 'เขียว', '120,190,145'], grey: ['Grey', 'เทา', '150,155,165'], none: ['Plain', 'เรียบ', '250,248,246'] };
+  var gingham = 'blue';
+  try { gingham = localStorage.getItem('pv_gingham') || 'blue'; } catch (e) {}
+  if (!GINGHAM[gingham]) gingham = 'blue';
+  function applyGingham() { if (gingham === 'none') document.documentElement.removeAttribute('data-gingham'); else document.documentElement.setAttribute('data-gingham', gingham); }
+  applyGingham();
+  function ginghamCard() {
+    return '<div class="card"><h2>' + (lang === 'th' ? 'สีพื้นหลังลายตาราง' : 'Gingham background') + '</h2><div class="chips">' + Object.keys(GINGHAM).map(function (k) {
+      var g = GINGHAM[k]; return '<button type="button" class="chip' + (k === gingham ? ' on' : '') + '" aria-pressed="' + (k === gingham) + '" data-gingham-pick="' + k + '"><span class="gsw" style="--c:' + g[2] + '"></span>' + g[lang === 'th' ? 1 : 0] + '</button>'; }).join('') + '</div></div>';
+  }
+
+  // ---------- Date pickers with B.E. years (the original input stays as the stored value) ----------
+  function enhanceDates() {
+    Array.prototype.forEach.call(document.querySelectorAll('#view input[type=date]:not([data-dp]), #view input[type=month]:not([data-dp])'), function (el) {
+      el.setAttribute('data-dp', '1');
+      var full = el.getAttribute('type') === 'date', th = lang === 'th', box = document.createElement('div'), note = document.createElement('div');
+      box.className = 'dp'; note.className = 'period bad';
+      var lab = el.id && document.querySelector('label[for="' + el.id + '"]'), name = lab ? lab.textContent + ' ' : '';
+      function sel(title) { var x = document.createElement('select'); x.className = 'input'; x.setAttribute('aria-label', name + title); x.add(new Option(title, '')); box.appendChild(x); return x; }
+      var D = full ? sel(th ? 'วัน' : 'Day') : null, M = sel(th ? 'เดือน' : 'Month'), Y = sel(th ? 'ปี พ.ศ.' : 'Year');
+      for (var m = 1; m <= 12; m++) M.add(new Option(new Date(Date.UTC(2000, m - 1, 1)).toLocaleDateString(th ? 'th-TH' : 'en-GB', { month: 'short', timeZone: 'UTC' }), ('0' + m).slice(-2)));
+      var p = String(el.value || '').split('-'), now = new Date().getFullYear(), top = Math.max(now + 30, +p[0] || 0), low = Math.min(1900, +p[0] || 1900);
+      for (var y = top; y >= low; y--) Y.add(new Option(th ? 'พ.ศ. ' + (y + 543) + ' (' + y + ')' : y + ' / B.E. ' + (y + 543), String(y)));
+      function days() { if (!D) return; var keep = D.value, n = M.value ? dimOf(+Y.value || 2000, +M.value) : 31; D.length = 1; for (var d = 1; d <= n; d++) D.add(new Option(String(d), ('0' + d).slice(-2))); D.value = +keep > n ? ('0' + n).slice(-2) : keep; }
+      function fromInput() { var v = String(el.value || '').split('-'); Y.value = v[0] || ''; M.value = v[1] || ''; days(); if (D) D.value = v[2] || ''; note.textContent = ''; }
+      function off() { M.disabled = Y.disabled = el.disabled; if (D) D.disabled = el.disabled; }
+      fromInput(); off();
+      box.addEventListener('change', function (e) {
+        e.stopPropagation(); days();
+        var parts = full ? [Y.value, M.value, D.value] : [Y.value, M.value], ok = parts.every(Boolean), some = parts.some(Boolean);
+        el.value = ok ? parts.join('-') : '';
+        note.textContent = !ok && some ? (th ? 'เลือกให้ครบ มิฉะนั้นจะไม่บันทึกวันที่' : 'Choose all parts, or this date will not be saved.') : '';
+        el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      new MutationObserver(function () { off(); if (el.disabled) fromInput(); }).observe(el, { attributes: true, attributeFilter: ['disabled'] });
+      el.style.display = 'none'; el.parentNode.insertBefore(box, el.nextSibling); el.parentNode.insertBefore(note, box.nextSibling);
+    });
+  }
+  new MutationObserver(enhanceDates).observe(document.getElementById('view'), { childList: true, subtree: true });
 
   function settingsView() {
     var standalone = (window.navigator.standalone === true) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -2930,7 +3308,7 @@
     var install = standalone ? '<span class="pill ok">' + esc(t('installed')) + '</span>'
                              : (ios ? '<p style="margin:0">' + esc(t('installIos')) + '</p>' : '<p class="sub" style="margin:0">—</p>');
     return head(t('settings'), t('deviceNote')) +
-      '<div class="card"><h2>' + esc(t('language')) + '</h2><div class="seg" role="group">' +
+      ginghamCard() + '<div class="card"><h2>' + esc(t('language')) + '</h2><div class="seg" role="group">' +
         '<button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">English</button>' +
         '<button data-lang="th" class="' + (lang === 'th' ? 'on' : '') + '">ไทย</button></div></div>' +
       '<div class="card"><h2>' + esc(t('appearance')) + '</h2><p style="margin:0">' + esc(t('autoTheme')) + '</p></div>' +
@@ -2940,6 +3318,7 @@
         '<div id="storeMeter"></div><div id="storeBig" style="margin-top:12px"></div>' +
         '<p id="persistMsg" class="sub" style="margin:8px 0"></p>' +
         '<button class="btn ghost" id="persistBtn">' + esc(t('requestPersist')) + '</button></div>' +
+      '<div id="lkCardBox">' + lockCard() + '</div>' +
       '<div class="card"><h2>' + esc(t('installTitle')) + '</h2>' + install + '</div>' +
       '<div class="card"><h2>' + esc(t('dbTitle')) + '</h2>' +
         '<div class="row"><span>' + esc(t('dbTitle')) + '</span><span id="dbState" class="pill">…</span></div>' +
@@ -2990,7 +3369,7 @@
         '<p class="sub" style="margin:6px 0">' + esc(t('storPct').replace('{p}', st.pct).replace('{free}', fmtMB(Math.max(0, st.free)))) + '</p>' : '';
     });
     var bg = document.getElementById('storeBig');
-    if (bg) Promise.all([repo.list('documents'), snap.get()]).then(function (r) {
+    if (bg) Promise.all([repo.list('documents'), snap.peek()]).then(function (r) {
       var docs = r[0].slice().sort(function (a, b) { return (b.size || 0) - (a.size || 0); }).slice(0, 5), sn = r[1], h = '';
       if (sn) h += '<div class="row"><span>' + esc(t('snapTitle')) + '</span><span>' + esc(fmtSize(sn.size)) + '</span></div>';
       docs.forEach(function (d) { h += '<div class="row"><span>' + esc(d.fileName) + '</span><span>' + esc(fmtSize(d.size || 0)) + '</span></div>'; });
@@ -3010,6 +3389,7 @@
   }
   var renderToken = 0;
   function render() {
+    if (vEnabled() && !vault.key) { showLock(); return Promise.resolve(); }
     document.documentElement.lang = lang;
     document.title = t('app') + ' - ' + t(currentRoute().id);
     renderNav();
@@ -3066,6 +3446,8 @@
     if (el.classList && el.classList.contains('pickSel')) { var po = document.getElementById(el.id + '_o'); if (po) { po.hidden = el.value !== '__other'; if (!po.hidden) po.focus(); } }
     if (el.id === 'c_kind') { var ad = isAddr(el.value); document.getElementById('addrBox').hidden = !ad; document.getElementById('valBox').hidden = ad; }
     if (el.classList && el.classList.contains('photo-label')) repo.update('photos', el.getAttribute('data-id'), { label: el.value });
+    if (el.id === 'lkSaved') { var sg = q('lkSetupGo'); if (sg) sg.disabled = !el.checked; return; }
+    if (el.id === 'lkAuto') { if (vault.meta) saveLockMeta(Object.assign({}, vault.meta, { autoMin: parseInt(el.value, 10) || 0 })); return; }
     if (el.id === 'ckInput') { if (el.files && el.files[0]) checkBackupFile(el.files[0], ''); el.value = ''; return; }
     if (el.id === 'rsInput') { if (el.files && el.files[0]) loadBackupFile(el.files[0]); el.value = ''; }
     if (el.id === 'bkScope') q('bkPeople').hidden = el.value !== 'selected';
@@ -3090,6 +3472,12 @@
     }
   });
   document.addEventListener('click', function (e) {
+    var g = e.target.closest && e.target.closest('[data-gingham-pick]');
+    if (g) {
+      gingham = g.getAttribute('data-gingham-pick'); applyGingham();
+      try { localStorage.setItem('pv_gingham', gingham); } catch (err) {}
+      render(); return;
+    }
     var b = e.target.closest && e.target.closest('[data-lang]');
     if (b) {
       lang = b.getAttribute('data-lang');
@@ -3120,6 +3508,16 @@
       if (a === 'stage-rm') { recStage.splice(parseInt(act.getAttribute('data-i'), 10), 1); renderStage(); return; }
       if (a === 'make-backup') { doMakeBackup(act); return; }
       if (a === 'quick-backup') { quickBackup(act); return; }
+      if (a === 'lk-unlock') { lkSubmit(act); return; }
+      if (a === 'lk-forgot') { var fg = q('lkForgot'); if (fg) fg.hidden = !fg.hidden; return; }
+      if (a === 'lk-rec-go') {
+        var rm = q('lkRecMsg'), np = q('lkRecPin').value;
+        if (np.length < 6) { rm.textContent = t('lkShort'); return; }
+        act.disabled = true; lkRecover(q('lkRec').value, np).then(function (ok) { act.disabled = false; if (!ok) { rm.textContent = t('lkRecBad'); return; } lkAfterUnlock(); });
+        return;
+      }
+      if (a === 'lk-erase-go') { if (q('lkErase').value.trim().toUpperCase() === 'ERASE') eraseDevice(); return; }
+      if (a.indexOf('lk-') === 0) { lkAction(a, act); return; }
       if (a === 'pick-check') { q('ckInput').click(); return; }
       if (a === 'check-go') { var cp = q('ckPass'); checkBackupFile(ckFile, cp ? cp.value : ''); return; }
       if (a === 'a2hs-hide') { try { localStorage.setItem('pv_a2hs_hide', '1'); } catch (x) { /* ignore */ } act.closest('.card').remove(); return; }
@@ -3187,8 +3585,7 @@
     }
   });
 
-  requestPersist();
-  render();
+  loadLockMeta().catch(function () { /* no lock */ }).then(function () { requestPersist(); render(); });
 })();
 </script>
 </body>
