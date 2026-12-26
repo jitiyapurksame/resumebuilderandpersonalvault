@@ -484,7 +484,7 @@
       contactReq: 'กรุณากรอกรายละเอียดการติดต่อ', tapDelete: 'แตะอีกครั้งเพื่อลบ'
     }
   };
-  var APP_VERSION = '1.13 (minimal icons, gingham backgrounds, B.E. years)';
+  var APP_VERSION = '1.14 (study visits, tag manager, bulk actions)';
   var ICO = {edu: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5M22 9v6"/></svg>', work: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18"/></svg>', book: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H7a2 2 0 010-4h12M5 18V4"/></svg>', award: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v6M8 20h8"/></svg>', skill: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 7a4 4 0 015-4l-3 3 2 2 3-3a4 4 0 01-5 5l-8 9-3-3 9-8z"/></svg>', project: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3M8 15h8"/></svg>', lang: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/></svg>', activity: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>', pub: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg>', talk: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg>', member: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg>', mail: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/></svg>', folder: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg>', file: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg>', image: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l6-6 4 4 2-2 5 5"/></svg>', person: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-9 16-9 16 0"/></svg>', phone: '<svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-3 2c1 3 3 5 6 6l2-3 5 2v4c0 1-1 2-2 2C10 21 3 13 3 5c0-1 1-2 2-2z"/></svg>'};
 
   Object.assign(I18N.en, {
@@ -1576,10 +1576,10 @@
 
   // ---------- Resume builder ----------
   var SEC_LABEL = { summary: 'secSummary', current: 'secCurrent', education: 'tEducation', experience: 'tExperience', training: 'tTraining', award: 'tAward', project: 'tProject', skill: 'tSkill',
-    language: 'tLanguage', publication: 'tPublication', talk: 'tTalk', membership: 'tMembership', activity: 'tActivity', reference: 'tReference' };
+    language: 'tLanguage', publication: 'tPublication', talk: 'tTalk', studyVisit: 'tStudy', membership: 'tMembership', activity: 'tActivity', reference: 'tReference' };
   var DOCS = {
-    full: { order: ['summary', 'current', 'education', 'experience', 'training', 'award', 'project', 'skill', 'language', 'activity', 'publication', 'talk', 'membership', 'reference'],
-            on: { summary: 1, current: 1, education: 1, experience: 1, training: 1, award: 1, project: 1, skill: 1, language: 1, activity: 1, publication: 1, talk: 1, membership: 1, reference: 1 }, max: {} },
+    full: { order: ['summary', 'current', 'education', 'experience', 'training', 'studyVisit', 'award', 'project', 'skill', 'language', 'activity', 'publication', 'talk', 'membership', 'reference'],
+            on: { summary: 1, current: 1, education: 1, experience: 1, training: 1, studyVisit: 1, award: 1, project: 1, skill: 1, language: 1, activity: 1, publication: 1, talk: 1, membership: 1, reference: 1 }, max: {} },
     short: { order: ['summary', 'current', 'experience', 'education', 'skill', 'award', 'training', 'project'], on: { summary: 1, current: 1, experience: 1, education: 1, skill: 1, award: 1, language: 1 }, max: { experience: 4, education: 2, award: 3 } },
     student: { order: ['summary', 'current', 'education', 'award', 'project', 'training', 'experience', 'skill'], on: { summary: 1, current: 1, education: 1, award: 1, project: 1, training: 1, experience: 1, skill: 1, language: 1, activity: 1 }, max: { award: 6, project: 5, training: 4, experience: 3 } },
     speaker: { order: ['summary', 'current', 'talk', 'publication', 'award', 'experience', 'education', 'membership', 'language', 'training', 'project', 'skill', 'reference'],
@@ -1616,6 +1616,7 @@
     if (!dr.dateStyle) dr.dateStyle = 'month';
     if (dr.showDuration === undefined) dr.showDuration = false;
     if (dr.headline === undefined) dr.headline = true;
+    if (dr.sections && !dr.sections.some(function (x) { return x.key === 'studyVisit'; })) dr.sections.push({ key: 'studyVisit', on: false, max: 0, title: '' });
     if (!dr.pkg) dr.pkg = { list: 'auto', checks: {}, sel: {}, links: {} };
     if (!dr.pkg.links) dr.pkg.links = {};
     if (!dr.sections.some(function (x) { return x.key === 'current'; })) {
@@ -1808,6 +1809,7 @@
     if (r.type === 'education') sub = [d.field, d.country, d.gpa ? T('fGpa') + ': ' + d.gpa : '', pickLabel('honors', d.honors, L)];
     if (r.type === 'experience') { sub = [d.kind ? T('x_' + d.kind) : '', d.location, d.teamSize ? T('lblTeam') + ': ' + d.teamSize : '', d.budget ? T('lblBudget') + ': ' + d.budget : '']; extra = cvList(d.responsibilities) + cvList(d.achievements); }
     if (r.type === 'training') sub = [d.trainingType ? T('x_' + d.trainingType) : '', d.location, d.instructor, d.hours ? d.hours + ' ' + T('hrsWord') : ''];
+    if (r.type === 'studyVisit') { sub = [d.location, d.country]; extra = [['purpose', 'fPurpose'], ['activities', 'fActivities'], ['learning', 'fLearning']].map(function (k) { var v = cvText(d[k[0]], L); return v ? '<p><i>' + esc(T(k[1])) + ':</i> ' + esc(v) + '</p>' : ''; }).join(''); }
     if (r.type === 'award') sub = [d.level, d.category, d.result];
     if (r.type === 'publication') sub = [d.pubType ? T('x_' + d.pubType) : '', d.authors, d.links];
     if (r.type === 'talk') sub = [d.talkType ? T('x_' + d.talkType) : '', d.location, d.audience, d.talkLang, d.links];
@@ -2158,6 +2160,66 @@
     return false;
   }
 
+  // ---------- Tag manager and bulk actions ----------
+  Object.assign(I18N.en, { tStudy: 'Study visits', sStudy: 'Study visit', fVisit: 'Visit title', fHost: 'Host organization', fPurpose: 'Purpose', fActivities: 'Key activities', fLearning: 'Key learning',
+    pick: 'Select', pickAll: 'Select all', tagName: 'Tag', addTag: 'Add tag', remTag: 'Remove tag', mkPriv: 'Make private', mkPub: 'Make public', tagMgr: 'Tags', tagHelp: 'Renaming to an existing tag merges them. Applies to everyone.', rename: 'Rename', noTags: 'No tags yet.' });
+  Object.assign(I18N.th, { tStudy: 'การศึกษาดูงาน', sStudy: 'การศึกษาดูงาน', fVisit: 'ชื่อการศึกษาดูงาน', fHost: 'หน่วยงานเจ้าภาพ', fPurpose: 'วัตถุประสงค์', fActivities: 'กิจกรรมหลัก', fLearning: 'สิ่งที่ได้เรียนรู้',
+    pick: 'เลือก', pickAll: 'เลือกทั้งหมด', tagName: 'แท็ก', addTag: 'เพิ่มแท็ก', remTag: 'นำแท็กออก', mkPriv: 'ตั้งเป็นส่วนตัว', mkPub: 'ตั้งเป็นสาธารณะ', tagMgr: 'จัดการแท็ก', tagHelp: 'ถ้าเปลี่ยนเป็นชื่อแท็กที่มีอยู่ จะรวมเข้าด้วยกัน มีผลกับทุกคน', rename: 'เปลี่ยนชื่อ', noTags: 'ยังไม่มีแท็ก' });
+  var bulk = { on: false };
+  window.addEventListener('hashchange', function () { bulk.on = false; });
+  function swapTag(list, from, to) {
+    var out = [];
+    (list || []).forEach(function (g) { var v = g === from ? to : g; if (v && out.indexOf(v) < 0) out.push(v); });
+    return out;
+  }
+  async function retag(from, to) {
+    var stores = ['records', 'documents'];
+    for (var i = 0; i < stores.length; i++) {
+      var rows = await repo.list(stores[i], { includeDeleted: true });
+      for (var j = 0; j < rows.length; j++) if ((rows[j].tags || []).indexOf(from) >= 0) await repo.update(stores[i], rows[j].id, { tags: swapTag(rows[j].tags, from, to) });
+    }
+    var pre = await repo.list('resumeProfiles');
+    for (var k = 0; k < pre.length; k++) {
+      var d = pre[k].draft;
+      if (d && d.filters && d.filters.tags.indexOf(from) >= 0) { d.filters.tags = swapTag(d.filters.tags, from, to); await repo.update('resumeProfiles', pre[k].id, { draft: d }); }
+    }
+    rb.pid = null; rb.draft = null; rb.preset = '';
+  }
+  async function fillTags() {
+    var n = {}, all = (await repo.list('records')).concat(await repo.list('documents'));
+    all.forEach(function (r) { (r.tags || []).forEach(function (g) { n[g] = (n[g] || 0) + 1; }); });
+    var el = document.getElementById('tagCard'); if (!el) return;
+    el.innerHTML = '<h2>' + esc(t('tagMgr')) + '</h2><p class="sub">' + esc(t('tagHelp')) + '</p>' + (Object.keys(n).sort().map(function (g) {
+      return '<div class="row"><input class="input" value="' + esc(g) + '" aria-label="' + esc(t('tagName')) + '" style="flex:1;min-width:0"><span class="pill">' + n[g] + '</span><span><button class="btn ghost sm" data-p7="rename" data-tag="' + esc(g) + '">' + esc(t('rename')) + '</button><button class="btn ghost sm" data-p7="untag" data-tag="' + esc(g) + '">' + esc(t('del')) + '</button></span></div>';
+    }).join('') || '<p>' + esc(t('noTags')) + '</p>');
+  }
+  function bulkBar() {
+    var b = function (a, k) { return '<button class="btn ghost sm" data-p7="' + a + '">' + esc(t(k)) + '</button> '; };
+    return '<div class="card"><p>' + b('all', 'pickAll') + '</p><input class="input" id="bulkTag" placeholder="' + esc(t('tagName')) + '"><p>' + b('add', 'addTag') + b('remove', 'remTag') + b('priv', 'mkPriv') + b('pub', 'mkPub') + b('delete', 'del') + '</p></div>';
+  }
+  async function p7(btn) {
+    var a = btn.getAttribute('data-p7'), from = btn.getAttribute('data-tag');
+    if (a === 'toggle') { bulk.on = !bulk.on; return render(); }
+    if (a === 'all') { document.querySelectorAll('.bulkPick').forEach(function (x) { x.checked = true; }); return; }
+    if (a === 'rename') {
+      var to = btn.closest('.row').querySelector('input').value.replace(/,/g, ' ').trim();
+      if (to && to !== from) { await retag(from, to); await render(); }
+      return;
+    }
+    if (a === 'untag') { if (armed(btn, t('tapDelete'))) { await retag(from, ''); await render(); } return; }
+    var ids = Array.prototype.map.call(document.querySelectorAll('.bulkPick:checked'), function (x) { return x.value; });
+    var tag = document.getElementById('bulkTag').value.replace(/,/g, ' ').trim();
+    if (!ids.length || ((a === 'add' || a === 'remove') && !tag)) return;
+    if (a === 'delete' && !armed(btn, t('tapDelete'))) return;
+    for (var i = 0; i < ids.length; i++) {
+      if (a === 'delete') { await repo.softDelete('records', ids[i]); continue; }
+      var r = await repo.get('records', ids[i]);
+      await repo.update('records', ids[i], a === 'add' ? { tags: swapTag((r.tags || []).concat(tag), '', '') } : a === 'remove' ? { tags: swapTag(r.tags, tag, '') } : { privacy: a === 'priv' ? 'private' : 'public' });
+    }
+    bulk.on = false; await render();
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-p7]'); if (b) p7(b).catch(function (err) { var c = document.getElementById("view"); c.insertAdjacentHTML("afterbegin", '<p class="msg">' + esc(err.message || err) + '</p>'); }); });
+
   // ---------- Search, tags, timeline, expirations ----------
   var sr = { idx: [], tags: {}, pid: '' }, tl = { types: {}, tag: '' };
   function blobText(parts) { return parts.filter(Boolean).join(' ').toLowerCase(); }
@@ -2323,7 +2385,10 @@
       ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }), ocol('Current', yes), ncol('Hours', 'hours'))],
     ['Publications', 'publication', [].concat(bcols('Title', function (r) { return r.title; }), bcols('Publisher / journal', function (r) { return r.organization; }), dcol('Type', 'pubType'),
       ocol('Published', function (r) { return r.startDate || ''; }), dcol('Authors', 'authors'), dcol('Link', 'links'))],
-    ['Talks', 'talk', [].concat(bcols('Talk title', function (r) { return r.title; }), bcols('Event / host', function (r) { return r.organization; }), dcol('Type', 'talkType'),
+    ['Study visits', 'studyVisit', [].concat(bcols('Visit', function (r) { return r.title; }), bcols('Host', function (r) { return r.organization; }), dcol('Location', 'location'), dcol('Country', 'country'),
+        ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }),
+        bcols('Purpose', function (r) { return (r.data || {}).purpose; }), bcols('Activities', function (r) { return (r.data || {}).activities; }), bcols('Learning', function (r) { return (r.data || {}).learning; }), ocol('Tags', function (r) { return (r.tags || []).join(', '); }))],
+      ['Talks', 'talk', [].concat(bcols('Talk title', function (r) { return r.title; }), bcols('Event / host', function (r) { return r.organization; }), dcol('Type', 'talkType'),
       ocol('Date', function (r) { return r.startDate || ''; }), dcol('Location', 'location'), dcol('Audience', 'audience'), dcol('Language', 'talkLang'), dcol('Link', 'links'))],
     ['Memberships', 'membership', [].concat(bcols('Position / membership', function (r) { return r.title; }), bcols('Organization', function (r) { return r.organization; }),
       ocol('Start', function (r) { return r.startDate || ''; }), ocol('End', function (r) { return r.endDate || ''; }), ocol('Current', yes))],
@@ -2711,7 +2776,7 @@
   }
 
   // ---------- Records (one form engine for every record type) ----------
-  var REC_TYPES = ['education', 'experience', 'training', 'award', 'skill', 'project', 'language', 'activity', 'publication', 'talk', 'membership', 'reference'];
+  var REC_TYPES = ['education', 'experience', 'training', 'studyVisit', 'award', 'skill', 'project', 'language', 'activity', 'publication', 'talk', 'membership', 'reference'];
   var OPT = {
     kind: ['employment', 'internship', 'volunteer', 'leadership', 'research', 'teaching', 'other'],
     ttype: ['workshop', 'professional', 'online', 'certification', 'seminar', 'conference'],
@@ -2774,6 +2839,12 @@
       { n: 'data.talkType', k: 'select', l: 'fType', o: 'talk' }, { n: 'startDate', k: 'date', l: 'fDate' },
       { n: 'data.location', k: 'text', l: 'fLocation' }, { n: 'data.audience', k: 'text', l: 'fAudience' },
       { n: 'data.talkLang', k: 'text', l: 'fTalkLang' }, { n: 'data.links', k: 'text', l: 'fLinks' }, DESC, TAGS ] };
+  TYPE_DEFS.studyVisit = { icon: ICO.edu, label: 'tStudy', one: 'sStudy', fields: [
+    { n: 'title', k: 'bi', l: 'fVisit' }, { n: 'organization', k: 'bi', l: 'fHost' },
+    { n: 'data.location', k: 'text', l: 'fLocation' }, { n: 'data.country', k: 'text', l: 'fCountry' },
+    { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' },
+    { n: 'data.purpose', k: 'bita', l: 'fPurpose' }, { n: 'data.activities', k: 'bita', l: 'fActivities' },
+    { n: 'data.learning', k: 'bita', l: 'fLearning' }, DESC, TAGS ] };
   TYPE_DEFS.membership = { icon: ICO.member, label: 'tMembership', one: 'sMembership', fields: [
       { n: 'title', k: 'bi', l: 'fMemberRole' }, { n: 'organization', k: 'bi', l: 'fMemberOrg' },
       { n: 'startDate', k: 'mdate', l: 'fStart' }, { n: 'endDate', k: 'mdate', l: 'fEnd' }, { n: 'current', k: 'bool', l: 'fCurrent' }, DESC, TAGS ] };
@@ -2849,7 +2920,7 @@
   var IMP_HEAD = [['education', /^(education|academic|การศึกษา|ประวัติการศึกษา|วุฒิ)/i], ['experience', /^((work |professional |employment )?(experience|history)|employment|ประสบการณ์|ประวัติการ(ทำงาน|รับราชการ)|ตำแหน่ง)/i],
     ['training', /^(training|courses|certificat|การ(ฝึก)?อบรม|ประวัติการ(ฝึก)?อบรม|การดูงาน)/i], ['award', /^(awards?|honou?rs|รางวัล|เกียรติ|เครื่องราช)/i], ['skill', /^((key |technical )?skills|ทักษะ|ความสามารถ)/i],
     ['project', /^((research )?projects?|โครงการ|ผลงานวิจัย)/i], ['language', /^(languages?|ภาษา)/i], ['activity', /^(activit|volunteer|กิจกรรม)/i], ['publication', /^(publications?|ผลงานตีพิมพ์|ผลงานทางวิชาการ|บทความ)/i],
-    ['talk', /^(talks|presentations|speaking|invited|การบรรยาย|วิทยากร)/i], ['membership', /^(memberships?|affiliations|สมาชิก)/i], ['reference', /^(references?|referees|บุคคลอ้างอิง)/i]];
+    ['studyVisit', /^(study (visits?|tours?)|ศึกษาดูงาน|การศึกษาดูงาน)/i], ['talk', /^(talks|presentations|speaking|invited|การบรรยาย|วิทยากร)/i], ['membership', /^(memberships?|affiliations|สมาชิก)/i], ['reference', /^(references?|referees|บุคคลอ้างอิง)/i]];
   var MON = ['jan|ม\\.ค\\.|มกราคม', 'feb|ก\\.พ\\.|กุมภาพันธ์', 'mar|มี\\.ค\\.|มีนาคม', 'apr|เม\\.ย\\.|เมษายน', 'may|พ\\.ค\\.|พฤษภาคม', 'jun|มิ\\.ย\\.|มิถุนายน', 'jul|ก\\.ค\\.|กรกฎาคม', 'aug|ส\\.ค\\.|สิงหาคม', 'sep|ก\\.ย\\.|กันยายน', 'oct|ต\\.ค\\.|ตุลาคม', 'nov|พ\\.ย\\.|พฤศจิกายน', 'dec|ธ\\.ค\\.|ธันวาคม'];
   var MW = '(?:' + MON.join('|') + ')[a-z]*\\.?';
   var DATE_RE = '(?:\\d{4}-\\d{1,2}(?:-\\d{1,2})?|\\d{1,2}[/.]\\d{1,2}[/.]\\d{4}|(?:\\d{1,2}\\s*)?' + MW + '\\s*(?:พ\\.ศ\\.\\s*)?\\d{4}|(?:พ\\.ศ\\.\\s*)?(?:19|20|24|25)\\d\\d)';
@@ -3005,7 +3076,7 @@
     return rec;
   }
   var recStage = [], CAT_FOR = { education: 'education', experience: 'employment', training: 'training', award: 'award', project: 'project', skill: 'certificate',
-                                 language: 'certificate', publication: 'publication', talk: 'other', membership: 'other', activity: 'other', reference: 'other' };
+                                 language: 'certificate', publication: 'publication', talk: 'other', studyVisit: 'training', membership: 'other', activity: 'other', reference: 'other' };
   function finalName(name, origName) {
     var n = safeName(name || origName);
     if (!EXT[extOf(n)]) { var e = extOf(origName); if (e) n += '.' + e; }
@@ -3074,13 +3145,13 @@
       if (type === 'language') sub2 = [pickLabel('prof', r.data && r.data.level), r.data && r.data.test].filter(Boolean).join(' · ');
       if (type === 'reference') sub2 = [r.data && r.data.position, bi(r.organization), r.data && r.data.consent ? '✓' : ''].filter(Boolean).join(' · ');
       if (type === 'skill') sub2 = [r.data && r.data.category ? t('x_' + r.data.category) : '', r.data && r.data.level].filter(Boolean).join(' · ');
-      return '<div class="card"><div class="row" style="border:0;padding:0"><span><b>' + esc(bi(r.title)) + '</b>' + (r.privacy !== 'public' ? ' <span class="pill">' + esc(t('privLbl')) + '</span>' : '') +
+      return '<div class="card">' + (bulk.on ? '<label class="chk"><input type="checkbox" class="bulkPick" value="' + esc(r.id) + '"> ' + esc(t('pick')) + '</label>' : '') + '<div class="row" style="border:0;padding:0"><span><b>' + esc(bi(r.title)) + '</b>' + (r.privacy !== 'public' ? ' <span class="pill">' + esc(t('privLbl')) + '</span>' : '') +
         '<br><span class="sub" style="margin:0">' + esc(sub2) + '</span></span><span><a class="btn ghost sm" href="#people/' + esc(p.id) + '/rec/' + type + '/' + esc(r.id) + '">' + esc(t('edit')) + '</a> ' +
         '<button class="btn ghost sm" data-action="del-record" data-id="' + esc(r.id) + '">' + esc(t('del')) + '</button></span></div>' +
         ((r.tags || []).length ? '<div class="tagline">' + r.tags.map(function (g) { return '<span class="pill">#' + esc(g) + '</span>'; }).join('') + '</div>' : '') + '</div>';
     }).join('');
     return back + head(t(def.label), displayName(p)).replace('<h1>', '<h1>' + def.icon + ' ') +
-      '<div class="toolbar"><a class="btn" href="#people/' + esc(p.id) + '/rec/' + type + '/new">+ ' + esc(t('addNew')) + '</a></div>' +
+      '<div class="toolbar"><a class="btn" href="#people/' + esc(p.id) + '/rec/' + type + '/new">+ ' + esc(t('addNew')) + '</a> ' + (cards ? '<button class="btn ghost" data-p7="toggle">' + esc(t(bulk.on ? 'cancel' : 'pick')) + '</button>' : '') + '</div>' + (bulk.on && cards ? bulkBar() : '') +
       (cards || '<div class="card empty"><p>' + esc(t('noRecs')) + '</p></div>');
   }
   async function recordsCard(p) {
@@ -3723,7 +3794,7 @@
     var install = standalone ? '<span class="pill ok">' + esc(t('installed')) + '</span>'
                              : (ios ? '<p style="margin:0">' + esc(t('installIos')) + '</p>' : '<p class="sub" style="margin:0">—</p>');
     return head(t('settings'), t('deviceNote')) +
-      ginghamCard() + syncCard() + '<div class="card"><h2>' + esc(t('language')) + '</h2><div class="seg" role="group">' +
+      ginghamCard() + syncCard() + '<div class="card" id="tagCard"></div>' + '<div class="card"><h2>' + esc(t('language')) + '</h2><div class="seg" role="group">' +
         '<button data-lang="en" class="' + (lang === 'en' ? 'on' : '') + '">English</button>' +
         '<button data-lang="th" class="' + (lang === 'th' ? 'on' : '') + '">ไทย</button></div></div>' +
       '<div class="card"><h2>' + esc(t('appearance')) + '</h2><p style="margin:0">' + esc(t('autoTheme')) + '</p></div>' +
@@ -3817,7 +3888,7 @@
       if (route === 'people') renderStage();
       if (route === 'search') runSearch();
       if (route === 'resume') { if (parseHash()[1] === 'snap') fitPaper(); else initResume(); }
-      if (route === 'settings') { refreshStorageInfo(); refreshDbInfo(); refreshDeletedList(); refreshBackupUi(); }
+      if (route === 'settings') { refreshStorageInfo(); refreshDbInfo(); refreshDeletedList(); refreshBackupUi(); fillTags(); }
       storageCheck();
     }).catch(function (err) {
       if (token === renderToken) view.innerHTML = '<div class="card"><p class="msg">' + esc(err && err.message || err) + '</p></div>';
